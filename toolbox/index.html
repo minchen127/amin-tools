@@ -766,6 +766,7 @@
     .calc-history-empty { color: #9ca3af; text-align: center; font-size: 0.82rem; padding: 18px 4px; }
     .calc-history-tools { display: flex; justify-content: flex-end; margin-top: 8px; }
     .calc-history-clear { background: #4b5563; color: #fff; font-size: 0.76rem; padding: 5px 9px; }
+    .calc-notebook-panel{display:none;color:#e5e7eb}.calc-notebook-panel.active{display:block}.calc-notebook-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 5px;font-size:.88rem}.calc-notebook-heading span{font-size:.7rem;color:#86efac}.calc-notebook-hint{font-size:.72rem;line-height:1.5;color:#9ca3af;margin:0 0 8px}.calc-notebook-panel textarea{display:block;width:100%;min-height:190px;resize:vertical;border:1px solid #4b5563;border-radius:8px;background:#111827;color:#f9fafb;padding:10px;font-family:inherit;font-size:.84rem;line-height:1.6;outline:none}.calc-notebook-panel textarea:focus{border-color:#60a5fa;box-shadow:0 0 0 2px #3b82f633}.calc-notebook-tools{display:flex;justify-content:space-between;gap:8px;margin-top:8px}.calc-notebook-tools button{background:#374151;color:#e5e7eb;border:1px solid #4b5563;border-radius:7px;padding:6px 9px;font-size:.72rem}.calc-notebook-tools button:hover{background:#4b5563}
 
     .calc-close {
       background: transparent;
@@ -875,17 +876,23 @@
 .player-check{display:flex!important;align-items:center;gap:7px}
 .player-primary{width:100%;padding:10px 12px;margin-top:8px;background:#2563eb;color:white;border:0;border-radius:9px;font-weight:750}
 .player-tool-result{padding:10px;margin-top:9px;border-radius:9px;background:#eff6ff;min-height:42px;text-align:center}
-.player-ball{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;margin:3px;border-radius:50%;background:linear-gradient(145deg,#60a5fa,#1d4ed8);color:#fff;font-weight:900;box-shadow:0 3px 8px #1e40af35}
-.player-ball.rolling{animation:lotteryBallRoll .22s ease-in-out infinite alternate;filter:brightness(1.12);}
-@keyframes lotteryBallRoll{from{transform:translateY(-3px) scale(.96);box-shadow:0 2px 5px #1e40af25}to{transform:translateY(2px) scale(1.06);box-shadow:0 6px 12px #1e40af45}}
-.player-tool-result.is-drawing{background:linear-gradient(135deg,#dbeafe,#eff6ff);}
+.player-ball{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;margin:5px 4px;border-radius:50%;background:#4f86d9;color:#fff;font-weight:900;font-size:16px;text-shadow:none;box-shadow:none;vertical-align:middle}
+.player-ball:after{content:none}
+.player-ball.rolling{animation:lotteryBallRoll .16s ease-in-out infinite alternate;filter:none;}
+.player-ball.reveal{animation:lotteryBallReveal .25s cubic-bezier(.18,.85,.25,1.25) both}
+@keyframes lotteryBallRoll{from{transform:translateY(-5px) rotate(-9deg) scale(.94)}to{transform:translateY(4px) rotate(9deg) scale(1.08)}}
+@keyframes lotteryBallReveal{0%{transform:translateY(-16px) scale(.55) rotate(-25deg);opacity:0}65%{transform:translateY(3px) scale(1.13) rotate(5deg);opacity:1}100%{transform:translateY(0) scale(1) rotate(0);opacity:1}}
+.player-tool-result.is-drawing{position:relative;overflow:hidden;background:linear-gradient(120deg,#dbeafe,#eff6ff 45%,#bfdbfe);box-shadow:inset 0 0 0 1px #93c5fd;animation:lotteryGlow 1s ease-in-out infinite alternate}
+.player-tool-result.is-drawing:before{content:"✨ 正在抽選 ✨";display:block;color:#1d4ed8;font-size:12px;font-weight:800;letter-spacing:.12em;margin:1px 0 5px;animation:lotteryBlink .55s ease-in-out infinite alternate}
+@keyframes lotteryGlow{from{box-shadow:inset 0 0 0 1px #93c5fd,0 2px 8px #60a5fa20}to{box-shadow:inset 0 0 0 1px #60a5fa,0 4px 18px #3b82f640}}
+@keyframes lotteryBlink{from{opacity:.55;transform:scale(.98)}to{opacity:1;transform:scale(1.02)}}
 .helper-result.is-drawing{background:linear-gradient(135deg,#fef3c7,#fde68a);color:#78350f;}
 .helper-coordinate.is-drawing{display:inline-block;min-width:220px;padding:8px 14px;border-radius:12px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;text-shadow:0 1px 2px #78350f55;box-shadow:0 5px 14px #b4530933;animation:positionRoll .18s ease-in-out infinite alternate;}
 @keyframes positionRoll{from{transform:translateY(-2px) scale(.98)}to{transform:translateY(2px) scale(1.02)}}
 @media(prefers-reduced-motion:reduce){.player-ball.rolling,.helper-coordinate.is-drawing{animation:none}}
 .player-tool-hint{font-size:12px;color:#64748b;margin:5px 0}
-.helper-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0 8px}.helper-stat{font-size:12px;line-height:1.55;color:#475569;margin:0;flex:1}
-.helper-settings-toggle,.helper-link-toggle{box-sizing:border-box;flex:0 0 36px;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border:1px solid #cbd5e1;border-radius:9px;background:#f8fafc;color:#475569;font-family:Arial,sans-serif;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;text-align:center;transform:none;vertical-align:middle;cursor:pointer}.helper-link-toggle{font-size:20px}
+.helper-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0 8px}.helper-toolbar[hidden]{display:none!important}.helper-stat{font-size:12px;line-height:1.55;color:#475569;margin:0;flex:1}
+.helper-settings-toggle,.helper-link-toggle{box-sizing:border-box;flex:0 0 36px;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border:1px solid #cbd5e1;border-radius:9px;background:#f8fafc;color:#475569;font-family:Arial,sans-serif;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;text-align:center;transform:none;vertical-align:middle;cursor:pointer}.helper-link-toggle{font-size:20px}.helper-win-actions{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:14px;flex-wrap:nowrap}.helper-win-actions .player-primary{flex:1;min-width:0;margin:0}.helper-win-actions .helper-link-toggle{flex:0 0 36px}.helper-target-edit{border:0;background:transparent;padding:0 2px;font-size:15px;cursor:pointer;vertical-align:baseline}.helper-win-target{margin-top:9px;font-size:14px;color:#475569}
 .helper-settings-panel{padding:10px;margin:6px 0 9px;border:1px solid #dbeafe;border-radius:10px;background:#f8fbff}
 .helper-settings-panel[hidden]{display:none!important}
 .helper-settings-panel label{margin:5px 0 8px!important}.helper-settings-panel .player-inline input{width:90px;flex:0 1 120px}.helper-settings-panel .player-inline button{white-space:nowrap;padding:7px 9px;font-size:12px}
@@ -1119,12 +1126,50 @@ body { padding: 16px; }
  .player-toolbox { margin:0 auto; }
  .player-toolbox-panel { padding:13px!important; }
 }
+
+/* 📝 獨立隨身筆記本：沿用計算機深色卡片視覺 */
+.notebook-app{background:#1f2937;color:#e5e7eb;border:1px solid #374151;border-radius:14px;padding:14px;box-shadow:0 8px 22px #0002}
+.notebook-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-weight:800;color:#f3f4f6}
+.notebook-status{font-size:11px;color:#86efac;font-weight:600;text-align:right}
+.notebook-tabs-wrap{overflow:hidden;margin-bottom:10px}
+.notebook-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 8px;scrollbar-width:thin;scrollbar-color:#64748b #1f2937}
+.notebook-tab{flex:0 0 auto;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 12px;background:#374151;color:#d1d5db;border:1px solid #4b5563;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer}
+.notebook-tab.active{background:#1d4ed8;color:#fff;border-color:#60a5fa}
+.notebook-editor-wrap{background:#111827;border:1px solid #374151;border-radius:10px;padding:10px}
+.notebook-editor-label{font-size:11px;color:#9ca3af;margin-bottom:7px}
+#notebookEditor{display:block;width:100%;min-height:260px;resize:vertical;border:0;outline:0;background:transparent;color:#f9fafb;font-family:inherit;font-size:14px;line-height:1.75;letter-spacing:.01em}
+#notebookEditor::placeholder{color:#6b7280}
+.notebook-toolbar,.notebook-transfer-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.notebook-toolbar button,.notebook-transfer button{background:#374151;color:#e5e7eb;border:1px solid #4b5563;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.notebook-toolbar button.primary,.notebook-transfer button.primary{background:#1d4ed8;border-color:#3b82f6;color:#fff}
+.notebook-toolbar button.danger{color:#fecaca;border-color:#7f1d1d}
+.notebook-transfer{margin-top:12px;border-top:1px solid #374151;padding-top:10px}
+.notebook-transfer summary{cursor:pointer;color:#cbd5e1;font-size:12px;font-weight:800;padding:4px 0}
+.notebook-transfer-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.notebook-transfer label{display:block;color:#9ca3af;font-size:11px;margin-bottom:5px}
+.notebook-transfer select,.notebook-transfer input[type=file]{width:100%;min-width:0;background:#111827;color:#e5e7eb;border:1px solid #4b5563;border-radius:7px;padding:8px;font-size:12px}
+.notebook-transfer-note{font-size:11px;line-height:1.55;color:#9ca3af;margin-top:8px}
+.notebook-storage-warning{color:#fbbf24!important}
+.ai-under-construction{border:1px dashed #93c5fd;background:linear-gradient(135deg,#eff6ff,#f8fbff);border-radius:12px;padding:18px;text-align:center;color:#1e3a8a}
+.ai-under-construction .construction-badge{display:inline-block;padding:5px 12px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-weight:900;letter-spacing:.08em;margin-bottom:9px}
+.helper-setup-target{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:16px;color:#1e3a8a}
+/* 選位結果的小動畫，不遮住按鈕 */
+.helper-message{position:relative;overflow:hidden}
+.helper-message>*:not(.helper-crow-fly):not(.helper-fireworks){position:relative;z-index:1}
+.helper-crow-fly{position:absolute;z-index:2;left:-58px;top:8px;font-size:30px;pointer-events:none;animation:helperCrowFly 1.05s ease-in-out forwards}.helper-crow-fly::after{content:"嘎——！";display:block;position:absolute;left:25px;top:-8px;color:#dc2626;font-size:12px;font-weight:900;white-space:nowrap;transform:rotate(-12deg)}
+@keyframes helperCrowFly{0%{transform:translateX(0) translateY(12px) rotate(-12deg)}35%{transform:translateX(160px) translateY(-8px) rotate(8deg)}70%{transform:translateX(330px) translateY(12px) rotate(-8deg)}100%{transform:translateX(560px) translateY(-3px) rotate(10deg);opacity:0}}
+.helper-fireworks{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.helper-fireworks span{position:absolute;left:50%;top:42%;font-size:19px;opacity:0;animation:helperFirework 1.35s ease-out var(--delay,0ms) both}
+@keyframes helperFirework{0%{opacity:0;transform:translate(0,0) scale(.25) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.2) rotate(var(--rot,35deg))}}
+@media(max-width:520px){.notebook-transfer-grid{grid-template-columns:1fr}.notebook-toolbar button{flex:1 1 auto}.notebook-tab{max-width:155px}#notebookEditor{min-height:220px}}
+@media(prefers-reduced-motion:reduce){.helper-crow-fly,.helper-fireworks span{animation:none!important;opacity:0!important}}
+
 </style>
 </head>
 <body>
 <header class="toolbox-standalone-header">
 <h1>🧰 阿敏工具箱</h1>
-<p>離線玩家小工具・開啟即可使用</p>
+<p>玩家小工具・資料自動保存在本機瀏覽器</p>
 </header>
 <!-- 玩家工具箱：不含原本獨立的 AI 選位小工具 -->
 <div class="player-toolbox" id="playerToolbox">
@@ -1138,6 +1183,7 @@ body { padding: 16px; }
       <button type="button" id="playerPickRun" class="player-primary">🎲 幫我選號</button><div id="playerPickResult" class="player-tool-result">設定範圍及數量後即可抽號。</div>
     </details>
     <details class="player-tool-section"><summary>🎯 隨機選位小幫手</summary>
+      <div id="helperStorageStatus" class="player-tool-hint" aria-live="polite">進度會自動保存在這台裝置</div>
       <div class="helper-toolbar" id="helperSetupLinkToolbar" style="justify-content:flex-end"><button type="button" class="helper-link-toggle" id="helperLinkToggle" aria-label="匯入或分享存檔碼" title="匯入或分享存檔碼">🔗</button></div>
       <div id="helperLinkPanel" class="helper-settings-panel" hidden>
         <div class="helper-save-panel" style="border:1px solid #bfdbfe;background:#eff6ff;border-radius:12px;padding:12px;margin-bottom:10px">
@@ -1157,12 +1203,12 @@ body { padding: 16px; }
       <div id="helperSetup">
         <label>目標刮板總洞數（1～1000）<input id="helperTotal" type="number" min="1" max="1000" value="300"></label>
         <div class="player-tool-grid"><label>直排幾洞（行）<input id="helperRows" type="number" min="1" max="1000" value="12"></label><label>橫排幾洞（列）<input id="helperCols" type="number" min="1" max="1000" value="25"></label></div>
-        <label>參考目標號碼（1～總洞數）<input id="helperTarget" type="number" min="1" max="300" value="88"></label>
+        <label>參考目標號碼（1～總洞數）<div class="helper-setup-target"><strong id="helperSetupTargetDisplay">88</strong><button type="button" class="helper-target-edit" id="helperSetupTargetEdit" aria-label="修改參考目標號碼" title="修改參考目標號碼">✏️</button></div><input id="helperTarget" type="hidden" value="88"></label>
         <p class="player-tool-hint" id="helperDimensionHint">排列將自動校正，並確保可容納設定的總洞數。</p>
         <button type="button" id="helperStart" class="player-primary">確認設定，開始選位</button>
       </div>
       <div id="helperPlay" hidden>
-        <div class="helper-toolbar"><div class="helper-stat" id="helperStats"></div><button type="button" class="helper-link-toggle" id="helperLinkTogglePlay" aria-label="匯入或分享存檔碼" title="匯入或分享存檔碼">🔗</button><button type="button" class="helper-settings-toggle" id="helperSettingsToggle" aria-label="選位紀錄及排除位置設定" title="選位紀錄及手動排除設定">⚙️</button></div>
+        <div class="helper-toolbar"><div class="helper-stat" id="helperStats"></div><button type="button" class="helper-link-toggle" id="helperLinkTogglePlay" aria-label="匯入或分享存檔碼" title="匯入或分享存檔碼">🔗</button><button type="button" class="helper-settings-toggle" id="helperSettingsToggle" aria-label="選位紀錄及排除位置設定" title="選位紀錄及手動排除設定">⚙️</button><button type="button" class="helper-link-toggle" id="helperResetPlay" aria-label="重置本次選位" title="重置本次選位">↻</button></div>
         <div id="helperSettingsPanel" class="helper-settings-panel" hidden>
           <div class="helper-history-title">手動新增排除位置（洞位序號／行／列）</div>
           <div class="helper-exclude-entry">
@@ -1177,7 +1223,6 @@ body { padding: 16px; }
         </div>
         <div id="helperResult" class="helper-result"></div>
         <div id="helperActions" class="helper-actions"></div>
-        <button type="button" id="helperResetBtn" class="player-primary" style="background:#64748b;margin-top:12px">↻ 重置工具，重新開始</button>
       </div>
       <div id="helperMessage" class="helper-message" hidden></div>
     </details>
@@ -1228,6 +1273,21 @@ body { padding: 16px; }
   </div>
   
 </div></div></details>
+    <details class="player-tool-section" id="notebookToolSection"><summary>📝 隨身筆記本</summary>
+      <div class="notebook-app">
+        <div class="notebook-heading"><strong>📝 我的筆記本</strong><span class="notebook-status" id="notebookStatus" aria-live="polite">自動保存</span></div>
+        <div class="notebook-tabs-wrap"><div class="notebook-tabs" id="notebookTabs" role="tablist" aria-label="筆記分頁"></div></div>
+        <div class="notebook-editor-wrap"><div class="notebook-editor-label" id="notebookCurrentLabel">目前分頁內容</div><textarea id="notebookEditor" placeholder="在這裡記錄你的筆記……"></textarea></div>
+        <div class="notebook-toolbar"><button type="button" class="primary" id="notebookAddTab">＋ 新增分頁</button><button type="button" id="notebookRenameTab">✏️ 編輯分頁</button><button type="button" class="danger" id="notebookDeleteTab">🗑️ 刪除分頁</button></div>
+        <details class="notebook-transfer"><summary>📦 TXT 匯入／匯出與完整備份</summary><div class="notebook-transfer-grid">
+          <div><label for="notebookExportScope">TXT 匯出範圍</label><select id="notebookExportScope"><option value="all">全部分頁</option><option value="current">目前分頁</option></select><div class="notebook-transfer-actions"><button type="button" class="primary" id="notebookExportTxt">📤 匯出 TXT</button></div></div>
+          <div><label for="notebookImportMode">TXT 匯入方式</label><select id="notebookImportMode"><option value="append">新增到現有筆記</option><option value="replace">取代全部筆記</option></select><input type="file" id="notebookImportTxtFile" accept=".txt,text/plain" style="margin-top:7px"><div class="notebook-transfer-actions"><button type="button" id="notebookImportTxt">📥 匯入 TXT</button></div></div>
+          <div><label>完整備份（保留分頁名稱、Emoji、順序及內容）</label><div class="notebook-transfer-actions"><button type="button" class="primary" id="notebookExportJson">下載 JSON 備份</button></div></div>
+          <div><label for="notebookImportJsonFile">還原 JSON 備份</label><input type="file" id="notebookImportJsonFile" accept=".json,application/json"><div class="notebook-transfer-actions"><button type="button" id="notebookImportJson">還原備份</button></div></div>
+        </div><p class="notebook-transfer-note">筆記會自動保存在目前裝置的瀏覽器中。TXT 適合閱讀與分享；JSON 可完整保留分頁結構。清除網站資料前，請先匯出備份。</p></details>
+      </div>
+    </details>
+    <details class="player-tool-section" id="aiScratchToolSection"><summary>🤖 AI 刮板選位助手</summary><div class="ai-under-construction"><div class="construction-badge">🚧 建置中</div><h3 style="margin:0 0 7px;font-size:18px">🤖 AI 刮板選位助手</h3><p style="font-size:13px;line-height:1.65">未來可上傳刮板照片，告訴我想找的號碼，再由 AI 協助辨識未刮開的洞位並圈選一個位置。</p><p style="font-size:12px;color:#64748b;margin-top:8px">目前尚未開放使用，AI 分析服務建置完成後再正式啟用。</p></div></details>
   </div>
 </div>
 
@@ -1243,9 +1303,14 @@ body { padding: 16px; }
   let calcOp = null;
   let calcShouldReset = false;
   const calcHistory = [];
-  const resetCalculatorForAccount = () => { calcHistory.length=0; calcCurrent='0'; calcPrev=''; calcOp=null; calcShouldReset=false; updateCalcScreen(); renderCalcHistory(); switchCalcTab('keypad'); };
-  document.addEventListener('scratch:user-login',resetCalculatorForAccount);
-  document.addEventListener('scratch:user-logout',resetCalculatorForAccount);
+  const CALC_HISTORY_KEY = "aminToolboxCalcHistoryV1";
+  try {
+    const savedHistory = JSON.parse(localStorage.getItem(CALC_HISTORY_KEY) || "[]");
+    if (Array.isArray(savedHistory)) savedHistory.slice(0,20).forEach(item => {
+      if (item && typeof item.expression === "string" && typeof item.result === "string") calcHistory.push({expression:item.expression.slice(0,300),result:item.result.slice(0,100)});
+    });
+  } catch (e) { /* 保留空白歷史，不覆寫可能損壞的舊資料 */ }
+  const saveCalcHistory = () => { try { localStorage.setItem(CALC_HISTORY_KEY, JSON.stringify(calcHistory)); } catch (e) { /* 儲存失敗時不清除目前畫面紀錄 */ } };
   const calcHistoryList = document.getElementById("calcHistoryList");
   const calcKeypadPanel = document.getElementById("calcKeypadPanel");
   const calcHistoryPanel = document.getElementById("calcHistoryPanel");
@@ -1277,9 +1342,11 @@ body { padding: 16px; }
     if (!calcHistory.length) return;
     if (!confirm("確定要清除所有計算歷史紀錄嗎？")) return;
     calcHistory.length = 0;
+    saveCalcHistory();
     renderCalcHistory();
   });
 
+  renderCalcHistory();
   calcCloseBtn.addEventListener("click", () => {
     calcBox.classList.remove("open");
   });
@@ -1320,6 +1387,7 @@ body { padding: 16px; }
     if (saveToHistory) {
       calcHistory.unshift({ expression, result: calcCurrent });
       if (calcHistory.length > 20) calcHistory.pop();
+      saveCalcHistory();
       renderCalcHistory();
     }
     calcPrev = "";
@@ -1418,6 +1486,98 @@ body { padding: 16px; }
   });
 
 
+// ================= 📝 隨身筆記本（獨立工具） =================
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const STORAGE_KEY = 'aminNotebookV2';
+  const LEGACY_KEY = 'aminToolboxCalcNotebookV1';
+  const defaults = [
+    {id:'general',emoji:'📌',name:'一般備忘',content:''},
+    {id:'position',emoji:'🎯',name:'選位紀錄',content:''},
+    {id:'calculation',emoji:'🧮',name:'計算結果',content:''}
+  ];
+  let state = {version:2,activeId:'general',tabs:defaults.map(x=>({...x}))};
+  const status = $('notebookStatus');
+  const editor = $('notebookEditor');
+  const safeText = value => typeof value === 'string' ? value : '';
+  const activeTab = () => state.tabs.find(t=>t.id===state.activeId) || state.tabs[0];
+  function setStatus(message, warning=false){if(!status)return;status.textContent=message;status.classList.toggle('notebook-storage-warning',warning);}
+  function normalizeTabs(tabs){
+    if(!Array.isArray(tabs)||!tabs.length||tabs.length>100)throw new Error('筆記分頁資料不正確。');
+    const seen=new Set();
+    return tabs.map((t,i)=>{
+      if(!t||typeof t!=='object')throw new Error('筆記分頁格式不正確。');
+      const id=String(t.id||('tab-'+Date.now()+'-'+i));
+      if(seen.has(id))throw new Error('筆記分頁識別碼重複。');seen.add(id);
+      const name=safeText(t.name).trim().slice(0,40);if(!name)throw new Error('筆記分頁名稱不可空白。');
+      return {id,emoji:(safeText(t.emoji).trim()||'📝').slice(0,8),name,content:safeText(t.content)};
+    });
+  }
+  function persist(){
+    try{state.version=2;state.updatedAt=new Date().toISOString();localStorage.setItem(STORAGE_KEY,JSON.stringify(state));setStatus('✓ 已自動保存');return true;}
+    catch(e){setStatus('⚠️ 儲存失敗，請立即匯出備份',true);return false;}
+  }
+  function renderTabs(){
+    const wrap=$('notebookTabs');wrap.innerHTML='';
+    state.tabs.forEach(tab=>{
+      const b=document.createElement('button');b.type='button';b.className='notebook-tab'+(tab.id===state.activeId?' active':'');b.textContent=`${tab.emoji} ${tab.name}`;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(tab.id===state.activeId));b.title=tab.name;
+      b.addEventListener('click',()=>{saveEditor();state.activeId=tab.id;render();persist();});wrap.appendChild(b);
+    });
+  }
+  function saveEditor(){const tab=activeTab();if(tab)tab.content=editor.value;}
+  function render(){const tab=activeTab();if(!tab)return;renderTabs();editor.value=tab.content;$('notebookCurrentLabel').textContent=`${tab.emoji} ${tab.name}｜目前分頁內容`;}
+  function load(){
+    try{
+      const raw=localStorage.getItem(STORAGE_KEY);
+      if(raw){const parsed=JSON.parse(raw);state={version:2,activeId:String(parsed.activeId||''),tabs:normalizeTabs(parsed.tabs)};if(!state.tabs.some(t=>t.id===state.activeId))state.activeId=state.tabs[0].id;setStatus('✓ 已載入既有筆記');}
+      else{
+        let legacy='';try{legacy=localStorage.getItem(LEGACY_KEY)||'';}catch(e){}
+        state={version:2,activeId:'general',tabs:defaults.map(x=>({...x}))};
+        if(legacy)state.tabs[0].content=legacy;
+        persist();
+        if(legacy)setStatus('✓ 舊筆記已搬移至「一般備忘」');
+      }
+    }catch(e){setStatus('⚠️ 筆記資料格式異常，未覆寫原資料',true);state={version:2,activeId:'general',tabs:defaults.map(x=>({...x}))};}
+    render();
+  }
+  editor.addEventListener('input',()=>{saveEditor();persist();});
+  $('notebookAddTab').addEventListener('click',()=>{
+    const name=prompt('請輸入新分頁名稱：','新筆記');if(name===null)return;if(!name.trim()){alert('分頁名稱不可空白。');return;}
+    const emoji=prompt('請輸入分頁 Emoji：','📝');if(emoji===null)return;
+    saveEditor();const tab={id:'tab-'+Date.now()+'-'+Math.floor(Math.random()*100000),emoji:emoji.trim()||'📝',name:name.trim().slice(0,40),content:''};state.tabs.push(tab);state.activeId=tab.id;render();persist();
+  });
+  $('notebookRenameTab').addEventListener('click',()=>{
+    const tab=activeTab();if(!tab)return;const name=prompt('修改分頁名稱：',tab.name);if(name===null)return;if(!name.trim()){alert('分頁名稱不可空白。');return;}const emoji=prompt('修改分頁 Emoji：',tab.emoji);if(emoji===null)return;tab.name=name.trim().slice(0,40);tab.emoji=emoji.trim()||'📝';render();persist();
+  });
+  $('notebookDeleteTab').addEventListener('click',()=>{
+    const tab=activeTab();if(!tab)return;if(state.tabs.length<=1){alert('至少保留一個筆記分頁。');return;}if(!confirm(`確定刪除「${tab.emoji} ${tab.name}」及其中所有內容嗎？`))return;state.tabs=state.tabs.filter(t=>t.id!==tab.id);state.activeId=state.tabs[0].id;render();persist();
+  });
+  function downloadFile(filename,mime,content){const blob=new Blob([content],{type:mime});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  function txtForTabs(tabs){return ['========== 阿敏筆記本 ==========','格式版本：AMIN_NOTEBOOK_TXT_V1','',...tabs.flatMap(t=>[`[分頁：${t.emoji} ${t.name}]`,t.content,'']) ,'========== 匯出結束 =========='].join('\n');}
+  $('notebookExportTxt').addEventListener('click',()=>{saveEditor();const scope=$('notebookExportScope').value;const tabs=scope==='current'?[activeTab()]:state.tabs;downloadFile(scope==='current'?'阿敏筆記本_目前分頁.txt':'阿敏筆記本_全部分頁.txt','text/plain;charset=utf-8','\uFEFF'+txtForTabs(tabs));});
+  function parseTxt(text){
+    const lines=String(text||'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split('\n');const tabs=[];let current=null;
+    for(const line of lines){const m=line.match(/^\[分頁：(.*)\]$/);if(m){if(current){current.content=current.lines.join('\n').replace(/\n$/,'');delete current.lines;tabs.push(current);}const label=m[1].trim();const cut=label.indexOf(' ');const emoji=cut>0?label.slice(0,cut):'📝';const name=(cut>0?label.slice(cut+1):label).trim();if(!name)throw new Error('TXT 中有分頁名稱空白。');current={id:'import-'+Date.now()+'-'+tabs.length+'-'+Math.floor(Math.random()*10000),emoji,name,content:'',lines:[]};continue;}
+      if(current){if(line==='========== 匯出結束 ==========')break;if(line==='格式版本：AMIN_NOTEBOOK_TXT_V1'||line==='========== 阿敏筆記本 ==========')continue;current.lines.push(line);}
+    }
+    if(current){current.content=current.lines.join('\n').replace(/\n$/,'');delete current.lines;tabs.push(current);}if(!tabs.length)throw new Error('找不到有效的筆記分頁標記，請使用阿敏筆記本匯出的 TXT 檔。');return normalizeTabs(tabs);
+  }
+  $('notebookImportTxt').addEventListener('click',async()=>{
+    const file=$('notebookImportTxtFile').files[0];if(!file){alert('請先選擇 TXT 檔案。');return;}if(file.size>5*1024*1024){alert('TXT 檔案過大，請控制在 5 MB 以內。');return;}
+    try{const imported=parseTxt(await file.text());saveEditor();if($('notebookImportMode').value==='replace'){if(!confirm(`即將以 ${imported.length} 個分頁取代目前全部筆記，確定嗎？`))return;state.tabs=imported;state.activeId=imported[0].id;}else{const existing=new Set(state.tabs.map(t=>t.name));imported.forEach(t=>{let base=t.name,name=base,n=2;while(existing.has(name)){name=`${base} (${n++})`;}t.name=name;existing.add(name);state.tabs.push(t);});state.activeId=imported[0].id;}
+      render();if(!persist())throw new Error('匯入後無法保存，請立即重新匯出或複製內容。');$('notebookImportTxtFile').value='';alert(`成功匯入 ${imported.length} 個筆記分頁！`);
+    }catch(e){alert('TXT 匯入失敗：'+e.message);}
+  });
+  $('notebookExportJson').addEventListener('click',()=>{saveEditor();downloadFile('阿敏筆記本_完整備份.json','application/json;charset=utf-8',JSON.stringify({format:'AMIN_NOTEBOOK_JSON_V2',version:2,activeId:state.activeId,tabs:state.tabs},null,2));});
+  $('notebookImportJson').addEventListener('click',async()=>{
+    const file=$('notebookImportJsonFile').files[0];if(!file){alert('請先選擇 JSON 備份檔。');return;}if(file.size>10*1024*1024){alert('備份檔過大，請確認檔案是否正確。');return;}
+    try{const data=JSON.parse(await file.text());if(data.format!=='AMIN_NOTEBOOK_JSON_V2'||data.version!==2)throw new Error('不支援的備份版本。');const tabs=normalizeTabs(data.tabs);if(!confirm(`即將還原 ${tabs.length} 個分頁，並取代目前筆記，確定嗎？`))return;state={version:2,activeId:String(data.activeId||tabs[0].id),tabs};if(!state.tabs.some(t=>t.id===state.activeId))state.activeId=state.tabs[0].id;render();if(!persist())throw new Error('還原後無法保存，請檢查瀏覽器儲存空間。');$('notebookImportJsonFile').value='';alert('筆記本已成功還原！');}catch(e){alert('JSON 還原失敗：'+e.message);}
+  });
+  load();
+})();
+
+
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -1452,15 +1612,21 @@ body { padding: 16px; }
     const pool=Array.from({length:size},(_,i)=>i+min),out=[];
     for(let i=0;i<count;i++){const idx=Math.floor(Math.random()*pool.length);out.push(pool[idx]);if(unique)pool.splice(idx,1);}
     out.sort((a,b)=>a-b);
-    playerPickAnimating=true;const btn=$('playerPickRun');btn.disabled=true;btn.textContent='🎲 抽選中…';
+    playerPickAnimating=true;const btn=$('playerPickRun');btn.disabled=true;btn.textContent='✨ 正在抽選…';
     const result=$('playerPickResult');result.classList.add('is-drawing');
-    const renderRolling=()=>{result.innerHTML=out.map(()=>`<span class="player-ball rolling">${Math.floor(Math.random()*size)+min}</span>`).join('');};
-    renderRolling();const timer=setInterval(renderRolling,75);
-    setTimeout(()=>{clearInterval(timer);result.innerHTML=out.map(n=>`<span class="player-ball">${n}</span>`).join('');result.classList.remove('is-drawing');playerPickAnimating=false;btn.disabled=false;btn.textContent='🎲 幫我選號';},950);
+    const renderRolling=()=>{result.innerHTML=out.map((_,i)=>`<span class="player-ball rolling" style="animation-delay:0ms">${Math.floor(Math.random()*size)+min}</span>`).join('');};
+    renderRolling();const timer=setInterval(renderRolling,42);
+    setTimeout(()=>{
+      clearInterval(timer);
+      result.innerHTML=out.map((n,i)=>`<span class="player-ball reveal" style="animation-delay:0ms">${n}</span>`).join('');
+      result.classList.remove('is-drawing');
+      setTimeout(()=>{playerPickAnimating=false;btn.disabled=false;btn.textContent='🎲 幫我選號';},250);
+    },250);
   });
   // Completely independent random-position helper. Coordinates are row-major positions,
   // not the real board's numbers, prize map, scratched state, or board dimensions.
   const H={total:300,rows:12,cols:25,target:88,excluded:new Set(),current:null,history:[]};
+  const HELPER_LOCAL_KEY='aminToolboxHelperStateV2';
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
   function normalizeDimensions(changed){
     const total=clamp(Number($('helperTotal').value)||1,1,1000);H.total=total;$('helperTotal').value=total;$('helperTarget').max=total;
@@ -1489,17 +1655,30 @@ body { padding: 16px; }
   function syncExcludeFromCoordinate(){const rowRaw=$('helperExcludeRow').value,colRaw=$('helperExcludeCol').value;if(rowRaw===''&&colRaw===''){$('helperManualExclude').value='';showExcludeHint('輸入洞位序號或行、列，另一組數值會自動換算；確認位置後按「加入排除」。');return;}if(rowRaw===''||colRaw===''){$('helperManualExclude').value='';showExcludeHint('請同時輸入行與列，系統才能換算洞位序號。');return;}const row=Number(rowRaw),col=Number(colRaw);if(!Number.isInteger(row)||!Number.isInteger(col)||row<1||row>H.rows||col<1||col>H.cols){$('helperManualExclude').value='';showExcludeHint(`位置範圍：行 1～${H.rows}、列 1～${H.cols}。`,false);return;}const n=(row-1)*H.cols+col;if(n>H.total){$('helperManualExclude').value='';showExcludeHint(`第 ${row} 行第 ${col} 列超出實際洞數（換算為 ${n}，總洞數只有 ${H.total}）。`,false);return;}$('helperManualExclude').value=n;showExcludeHint(`位置已驗證：第 ${row} 行・第 ${col} 列 ⇄ 洞位序號 ${n}。`,true);}
   $('helperManualExclude').addEventListener('input',syncExcludeFromNumber);$('helperExcludeRow').addEventListener('input',syncExcludeFromCoordinate);$('helperExcludeCol').addEventListener('input',syncExcludeFromCoordinate);
   $('helperAddExclude').addEventListener('click',()=>{const raw=$('helperManualExclude').value;if(raw===''){showExcludeHint('請先輸入有效的洞位序號，或同時輸入行與列。',false);return;}const n=Number(raw);if(!Number.isInteger(n)||n<1||n>H.total){showExcludeHint(`洞位序號請輸入 1～${H.total} 的整數。`,false);return;}if(addExcludedPosition(n)){clearExcludeInputs();}});
-  function renderStats(){$('helperStats').textContent=`總洞數 ${H.total} ｜ 已排除 ${H.excluded.size} ｜ 剩餘可選 ${H.total-H.excluded.size}`;}
+  function renderStats(save=true){$('helperStats').textContent=`總洞數 ${H.total} ｜ 已排除 ${H.excluded.size} ｜ 剩餘可選 ${H.total-H.excluded.size}`;if(save)persistHelperState();}
   let helperAnimating=false;
-  function choose(){if(helperAnimating)return;const available=[];for(let n=1;n<=H.total;n++)if(!H.excluded.has(n))available.push(n);if(!available.length){$('helperResult').textContent='所有洞位都已排除，請移除部分排除位置後再選。';H.current=null;renderStats();return;}const pos=available[Math.floor(Math.random()*available.length)];H.current=pos;const row=Math.floor((pos-1)/H.cols)+1,col=((pos-1)%H.cols)+1;helperAnimating=true;$('helperActions').innerHTML='';$('helperResult').classList.add('is-drawing');$('helperResult').innerHTML=`<div class="helper-result-label">🎲 正在抽選位置…</div><div class="helper-coordinate is-drawing">準備抽選</div><div class="helper-result-sub">幸運位置即將揭曉</div>`;const coordinate=$('helperResult').querySelector('.helper-coordinate');const roll=()=>{const candidate=available[Math.floor(Math.random()*available.length)];const r=Math.floor((candidate-1)/H.cols)+1,c=((candidate-1)%H.cols)+1;coordinate.textContent=`第 ${r} 行・第 ${c} 列`;};roll();const timer=setInterval(roll,65);renderStats();setTimeout(()=>{clearInterval(timer);$('helperResult').classList.remove('is-drawing');$('helperResult').innerHTML=`<div class="helper-result-label">🎉 這次幫你選到</div><div class="helper-coordinate">第 ${row} 行・第 ${col} 列</div><div class="helper-result-sub">洞位序號：${pos} ／ 參考目標號碼：${H.target}（不影響隨機選位）</div>`;helperAnimating=false;renderActions();},950);}
-  function renderActions(){ $('helperActions').innerHTML='';const actions=[['helperAgain','1. 再選一洞☝️',()=>choose()],['helperScratched','2. 這洞刮開了，再選一洞☝️',()=>{if(H.current!==null){H.excluded.add(H.current);H.history.push({position:H.current,result:'已刮開'});}renderExcluded();renderStats();choose();}],['helperMiss','3. 謝謝。這洞沒中🤮',()=>{if(H.current!==null){H.excluded.add(H.current);H.history.push({position:H.current,result:'沒中'});}H.current=null;$('helperPlay').hidden=true;$('helperMessage').hidden=false;$('helperMessage').innerHTML='<strong>抱歉咩，下一洞就中了啦🤡</strong><button type="button" id="helperMessageShare" class="helper-link-toggle" aria-label="分享目前進度" title="分享目前進度">🔗</button><button type="button" id="helperMissAgain" class="player-primary">1. 再選一洞☝️</button>';$('helperMessageShare').onclick=()=>{ $('helperLinkPanel').hidden=false;$('helperLinkToggle').setAttribute('aria-expanded','true');$('helperLinkTogglePlay').setAttribute('aria-expanded','true');$('helperExportCode').value=encodeHelperSave();$('helperCopyCodeBtn').disabled=false; };renderExcluded();renderStats();$('helperMissAgain').onclick=()=>{$('helperMessage').hidden=true;$('helperPlay').hidden=false;choose();};}],['helperWin','4. 水啦！刮中了🥳',()=>{H.excluded.clear();H.history=[];H.current=null;$('helperPlay').hidden=true;$('helperMessage').hidden=false;$('helperMessage').innerHTML='<strong>是不是！信我一道就對了🤡</strong><button type="button" id="helperMessageShare" class="helper-link-toggle" aria-label="分享目前進度" title="分享目前進度">🔗</button><button type="button" id="helperResetAgain" class="player-primary">再幫一次🙏</button>';$('helperMessageShare').onclick=()=>{ $('helperLinkPanel').hidden=false;$('helperLinkToggle').setAttribute('aria-expanded','true');$('helperLinkTogglePlay').setAttribute('aria-expanded','true');$('helperExportCode').value=encodeHelperSave();$('helperCopyCodeBtn').disabled=false; };renderExcluded();renderStats();$('helperResetAgain').onclick=()=>resetHelper();}]];actions.forEach(([id,label,fn])=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.addEventListener('click',fn);$('helperActions').appendChild(b);});}
+  function editHelperTarget(){const setupMode=!$('helperSetup').hidden;const formTotal=Number($('helperTotal').value);const limit=setupMode&&Number.isInteger(formTotal)&&formTotal>=1?formTotal:H.total;const raw=prompt(`請輸入新的參考目標號碼（1～${limit}）：`,String(H.target));if(raw===null)return;const value=Number(String(raw).trim());if(!Number.isInteger(value)||value<1||value>limit){alert(`參考目標號碼必須是 1～${limit} 的整數。`);return;}H.target=value;$('helperTarget').value=value;const setupLine=$('helperSetupTargetDisplay');if(setupLine)setupLine.textContent=String(value);const line=$('helperTargetDisplay');if(line)line.textContent=String(value);const winLine=$('helperWinTargetDisplay');if(winLine)winLine.textContent=String(value);persistHelperState();}
+  function targetDisplayMarkup(prefix='參考目標號碼：'){return `${prefix}<span id="helperTargetDisplay">${H.target}</span> <button type="button" class="helper-target-edit" id="helperTargetEdit" aria-label="修改參考目標號碼" title="修改參考目標號碼">✏️</button>（不影響隨機選位）`;}
+  function bindTargetEdit(){const b=$('helperTargetEdit');if(b)b.onclick=editHelperTarget;const setup=$('helperSetupTargetEdit');if(setup)setup.onclick=editHelperTarget;}
+  function choose(){if(helperAnimating)return;const available=[];for(let n=1;n<=H.total;n++)if(!H.excluded.has(n))available.push(n);if(!available.length){$('helperResult').textContent='所有洞位都已排除，請移除部分排除位置後再選。';H.current=null;renderStats();return;}const pos=available[Math.floor(Math.random()*available.length)];H.current=pos;const row=Math.floor((pos-1)/H.cols)+1,col=((pos-1)%H.cols)+1;helperAnimating=true;$('helperActions').innerHTML='';$('helperResult').classList.add('is-drawing');$('helperResult').innerHTML=`<div class="helper-result-label">🎲 正在抽選位置…</div><div class="helper-coordinate is-drawing">準備抽選</div><div class="helper-result-sub">幸運位置即將揭曉</div>`;const coordinate=$('helperResult').querySelector('.helper-coordinate');const roll=()=>{const candidate=available[Math.floor(Math.random()*available.length)];const r=Math.floor((candidate-1)/H.cols)+1,c=((candidate-1)%H.cols)+1;coordinate.textContent=`第 ${r} 行・第 ${c} 列`;};roll();const timer=setInterval(roll,42);renderStats();setTimeout(()=>{clearInterval(timer);$('helperResult').classList.remove('is-drawing');$('helperResult').innerHTML=`<div class="helper-result-label">🎉 這次幫你選到</div><div class="helper-coordinate">第 ${row} 行・第 ${col} 列</div><div class="helper-result-sub">洞位序號：${pos} ／ ${targetDisplayMarkup()}</div>`;bindTargetEdit();helperAnimating=false;renderActions();},500);}
+  function renderActions(){ $('helperActions').innerHTML='';const actions=[['helperAgain','再選一洞☝️',()=>choose()],['helperScratched','這洞刮開了，再選一洞☝️',()=>{if(H.current!==null){H.excluded.add(H.current);H.history.push({position:H.current,result:'已刮開'});}renderExcluded();renderStats();choose();}],['helperMiss','💢這洞沒中🤮',()=>{if(H.current!==null){H.excluded.add(H.current);H.history.push({position:H.current,result:'沒中'});}H.current=null;$('helperPlay').hidden=true;$('helperMessage').hidden=false;$('helperMessage').innerHTML='<div class="helper-crow-fly" aria-hidden="true">🐦‍⬛</div><strong>抱歉咩，下一洞就中了啦🤡</strong><button type="button" id="helperMessageShare" class="helper-link-toggle" aria-label="分享目前進度" title="分享目前進度">🔗</button><button type="button" id="helperMissAgain" class="player-primary">再選一洞☝️</button>';$('helperMessageShare').onclick=()=>{ $('helperLinkPanel').hidden=false;$('helperLinkToggle').setAttribute('aria-expanded','true');$('helperLinkTogglePlay').setAttribute('aria-expanded','true');$('helperExportCode').value=encodeHelperSave();$('helperCopyCodeBtn').disabled=false; };renderExcluded();renderStats();$('helperMissAgain').onclick=()=>{$('helperMessage').hidden=true;$('helperPlay').hidden=false;choose();};}],['helperWin','水啦！刮中了🥳',()=>{if(H.current!==null&&!H.excluded.has(H.current)){H.excluded.add(H.current);H.history.push({position:H.current,result:'中獎'});} $('helperPlay').hidden=true;$('helperMessage').hidden=false;$('helperMessage').innerHTML='<div class="helper-fireworks" aria-hidden="true"><span style="--x:-95px;--y:-34px;--delay:0ms;--rot:-20deg">🎆</span><span style="--x:92px;--y:-42px;--delay:80ms">✨</span><span style="--x:-120px;--y:34px;--delay:120ms">🎉</span><span style="--x:120px;--y:30px;--delay:160ms">🌟</span><span style="--x:-48px;--y:-65px;--delay:220ms">🎊</span><span style="--x:50px;--y:62px;--delay:260ms">✨</span></div><strong>是不是！信我一道就對了🤡</strong><div class="helper-win-target">參考目標號碼：<strong id="helperWinTargetDisplay">'+H.target+'</strong> <button type="button" class="helper-target-edit" id="helperTargetEdit" aria-label="修改參考目標號碼" title="修改參考目標號碼">✏️</button></div><div class="helper-win-actions"><button type="button" id="helperResetAgain" class="player-primary">再幫一次🙏</button><button type="button" id="helperMessageShare" class="helper-link-toggle" aria-label="分享目前進度" title="分享目前進度">🔗</button></div>';$('helperMessageShare').onclick=()=>{ $('helperLinkPanel').hidden=false;$('helperLinkToggle').setAttribute('aria-expanded','true');$('helperLinkTogglePlay').setAttribute('aria-expanded','true');$('helperExportCode').value=encodeHelperSave();$('helperCopyCodeBtn').disabled=false; };bindTargetEdit();renderExcluded();renderStats();$('helperResetAgain').onclick=()=>resetHelper();}]];actions.forEach(([id,label,fn])=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.addEventListener('click',fn);$('helperActions').appendChild(b);});}
   $('helperAddExclude').addEventListener('click',()=>{const n=Number($('helperManualExclude').value);if(addExcludedPosition(n))$('helperManualExclude').value='';});
-  function resetHelper(){H.excluded.clear();H.history=[];H.current=null;$('helperTotal').value=300;$('helperRows').value=12;$('helperCols').value=25;$('helperTarget').value=88;normalizeDimensions('total');$('helperMessage').hidden=true;$('helperPlay').hidden=true;$('helperSetup').hidden=false;$('helperSetupLinkToolbar').hidden=false;$('helperResult').textContent='';clearExcludeInputs();$('helperSettingsPanel').hidden=true;$('helperSettingsToggle').setAttribute('aria-expanded','false');$('helperLinkPanel').hidden=true;$('helperLinkToggle').setAttribute('aria-expanded','false');$('helperLinkTogglePlay').setAttribute('aria-expanded','false');$('helperExportCode').value='';$('helperCopyCodeBtn').disabled=true;renderExcluded();renderStats();}
+  function resetHelper(save=true){H.excluded.clear();H.history=[];H.current=null;$('helperTotal').value=300;$('helperRows').value=12;$('helperCols').value=25;$('helperTarget').value=88;normalizeDimensions('total');$('helperMessage').hidden=true;$('helperPlay').hidden=true;$('helperSetup').hidden=false;$('helperSetupLinkToolbar').hidden=false;$('helperResult').textContent='';clearExcludeInputs();$('helperSettingsPanel').hidden=true;$('helperSettingsToggle').setAttribute('aria-expanded','false');$('helperLinkPanel').hidden=true;$('helperLinkToggle').setAttribute('aria-expanded','false');$('helperLinkTogglePlay').setAttribute('aria-expanded','false');$('helperExportCode').value='';$('helperCopyCodeBtn').disabled=true;renderExcluded();renderStats(save);}
   const HELPER_SAVE_PREFIX='AMINPOS1-';
   function encodeHelperSave(){
-    const stage=!$('helperMessage').hidden?($('helperMessage').textContent.includes('是不是')?'win':'miss'):'play';
-    const payload={v:1,total:H.total,rows:H.rows,cols:H.cols,target:H.target,excluded:[...H.excluded].sort((a,b)=>a-b),current:H.current,history:H.history,stage};
+    const stage=!$('helperSetup').hidden?'setup':(!$('helperMessage').hidden?($('helperMessage').textContent.includes('是不是')?'win':'miss'):'play');
+    const payload={v:1,total:stage==='setup'?Number($('helperTotal').value):H.total,rows:stage==='setup'?Number($('helperRows').value):H.rows,cols:stage==='setup'?Number($('helperCols').value):H.cols,target:stage==='setup'?Number($('helperTarget').value):H.target,excluded:[...H.excluded].sort((a,b)=>a-b),current:H.current,history:H.history,stage};
     const bytes=new TextEncoder().encode(JSON.stringify(payload));let binary='';bytes.forEach(b=>binary+=String.fromCharCode(b));return HELPER_SAVE_PREFIX+btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function persistHelperState(){
+    const status=$('helperStorageStatus');
+    try{const code=encodeHelperSave();const decoded=decodeHelperSave(code);localStorage.setItem(HELPER_LOCAL_KEY,code);if(status){status.textContent='✓ 選位進度已自動保存';status.classList.remove('notebook-storage-warning');}}
+    catch(e){if(status){status.textContent='⚠️ 設定尚未完整或儲存空間不足，請確認後再保存';status.classList.add('notebook-storage-warning');}}
+  }
+  function restoreHelperState(){
+    const status=$('helperStorageStatus');
+    try{const raw=localStorage.getItem(HELPER_LOCAL_KEY);if(!raw){resetHelper(false);if(status)status.textContent='進度會自動保存在這台裝置';return;}const d=decodeHelperSave(raw);applyHelperSave(d);if(status)status.textContent='✓ 已恢復上次的選位進度';}
+    catch(e){if(status){status.textContent='⚠️ 舊存檔無法辨識，為避免覆寫資料，已先以預設畫面開啟';status.classList.add('notebook-storage-warning');}resetHelper(false);}
   }
   function decodeHelperSave(code){
     const raw=String(code||'').trim().replace(/\s+/g,'');if(!raw.startsWith(HELPER_SAVE_PREFIX))throw new Error('存檔碼格式不正確，請確認是否完整複製。');
@@ -1508,35 +1687,35 @@ body { padding: 16px; }
     const excluded=d.excluded.map(Number);if(excluded.some(n=>!Number.isInteger(n)||n<1||n>d.total)||new Set(excluded).size!==excluded.length)throw new Error('存檔中的排除名單有無效洞位。');
     if(d.current!==null&&(!Number.isInteger(d.current)||d.current<1||d.current>d.total))throw new Error('存檔中的目前洞位無效。');
     const history=d.history.map(x=>({position:Number(x.position),result:String(x.result||'紀錄')}));if(history.some(x=>!Number.isInteger(x.position)||x.position<1||x.position>d.total))throw new Error('存檔中的選位紀錄有無效洞位。');
-    return {...d,excluded,history,stage:['play','miss','win'].includes(d.stage)?d.stage:'play'};
+    return {...d,excluded,history,stage:['setup','play','miss','win'].includes(d.stage)?d.stage:'setup'};
   }
   function applyHelperSave(d){
-    H.total=d.total;H.rows=d.rows;H.cols=d.cols;H.target=d.target;H.excluded=new Set(d.excluded);H.history=d.history;H.current=d.current;
-    $('helperTotal').value=H.total;$('helperRows').value=H.rows;$('helperCols').value=H.cols;$('helperTarget').value=H.target;$('helperTarget').max=H.total;
+    H.total=d.total;H.rows=d.rows;H.cols=d.cols;H.target=d.target;H.history=d.history;H.current=d.current;const restoredExcluded=new Set(d.excluded);for(const item of H.history){if(item.result==='中獎')restoredExcluded.add(item.position);}if(d.stage==='win'&&H.current!==null)restoredExcluded.add(H.current);H.excluded=restoredExcluded;
+    $('helperTotal').value=H.total;$('helperRows').value=H.rows;$('helperCols').value=H.cols;$('helperTarget').value=H.target;$('helperTarget').max=H.total;if($('helperSetupTargetDisplay'))$('helperSetupTargetDisplay').textContent=String(H.target);
     $('helperDimensionHint').textContent=`已載入存檔：${H.rows} 行 × ${H.cols} 列（總洞數 ${H.total}）`;
-    $('helperSetup').hidden=true;$('helperSetupLinkToolbar').hidden=true;$('helperPlay').hidden=d.stage==='play';$('helperMessage').hidden=d.stage==='play';$('helperSettingsPanel').hidden=true;$('helperSettingsToggle').setAttribute('aria-expanded','false');$('helperLinkPanel').hidden=true;$('helperLinkToggle').setAttribute('aria-expanded','false');$('helperLinkTogglePlay').setAttribute('aria-expanded','false');clearExcludeInputs();
-    renderExcluded();renderStats();
-    if(d.stage==='play'){
-      if(H.current!==null){const row=Math.floor((H.current-1)/H.cols)+1,col=((H.current-1)%H.cols)+1;$('helperResult').innerHTML=`<div class="helper-result-label">存檔中的目前選位</div><div class="helper-coordinate">第 ${row} 行・第 ${col} 列</div><div class="helper-result-sub">洞位序號：${H.current} ／ 參考目標號碼：${H.target}（不影響隨機選位）</div>`;renderActions();}
+    $('helperSetup').hidden=d.stage!=='setup';$('helperSetupLinkToolbar').hidden=d.stage!=='setup';$('helperPlay').hidden=d.stage!=='play';$('helperMessage').hidden=!['miss','win'].includes(d.stage);$('helperSettingsPanel').hidden=true;$('helperSettingsToggle').setAttribute('aria-expanded','false');$('helperLinkPanel').hidden=true;$('helperLinkToggle').setAttribute('aria-expanded','false');$('helperLinkTogglePlay').setAttribute('aria-expanded','false');clearExcludeInputs();
+    renderExcluded();renderStats(false);
+    if(d.stage==='setup'){ $('helperResult').textContent='';$('helperActions').innerHTML=''; }else if(d.stage==='play'){
+      if(H.current!==null){const row=Math.floor((H.current-1)/H.cols)+1,col=((H.current-1)%H.cols)+1;$('helperResult').innerHTML=`<div class="helper-result-label">存檔中的目前選位</div><div class="helper-coordinate">第 ${row} 行・第 ${col} 列</div><div class="helper-result-sub">洞位序號：${H.current} ／ ${targetDisplayMarkup()}</div>`;bindTargetEdit();renderActions();}
       else choose();
     }else if(d.stage==='miss'){
-      $('helperMessage').innerHTML='<strong>抱歉咩，下一洞就中了啦🤡</strong><button type="button" id="helperMessageShare" class="helper-link-toggle" aria-label="分享目前進度" title="分享目前進度">🔗</button><button type="button" id="helperMissAgain" class="player-primary">1. 再選一洞☝️</button>';$('helperMessageShare').onclick=()=>{ $('helperLinkPanel').hidden=false;$('helperLinkToggle').setAttribute('aria-expanded','true');$('helperLinkTogglePlay').setAttribute('aria-expanded','true');$('helperExportCode').value=encodeHelperSave();$('helperCopyCodeBtn').disabled=false; };
+      $('helperMessage').innerHTML='<div class="helper-crow-fly" aria-hidden="true">🐦‍⬛</div><strong>抱歉咩，下一洞就中了啦🤡</strong><button type="button" id="helperMessageShare" class="helper-link-toggle" aria-label="分享目前進度" title="分享目前進度">🔗</button><button type="button" id="helperMissAgain" class="player-primary">再選一洞☝️</button>';$('helperMessageShare').onclick=()=>{ $('helperLinkPanel').hidden=false;$('helperLinkToggle').setAttribute('aria-expanded','true');$('helperLinkTogglePlay').setAttribute('aria-expanded','true');$('helperExportCode').value=encodeHelperSave();$('helperCopyCodeBtn').disabled=false; };
       $('helperMissAgain').onclick=()=>{$('helperMessage').hidden=true;$('helperPlay').hidden=false;choose();};
     }else{
-      $('helperMessage').innerHTML='<strong>是不是！信我一道就對了🤡</strong><button type="button" id="helperMessageShare" class="helper-link-toggle" aria-label="分享目前進度" title="分享目前進度">🔗</button><button type="button" id="helperResetAgain" class="player-primary">再幫一次🙏</button>';$('helperMessageShare').onclick=()=>{ $('helperLinkPanel').hidden=false;$('helperLinkToggle').setAttribute('aria-expanded','true');$('helperLinkTogglePlay').setAttribute('aria-expanded','true');$('helperExportCode').value=encodeHelperSave();$('helperCopyCodeBtn').disabled=false; };
+      $('helperMessage').innerHTML='<div class="helper-fireworks" aria-hidden="true"><span style="--x:-95px;--y:-34px;--delay:0ms;--rot:-20deg">🎆</span><span style="--x:92px;--y:-42px;--delay:80ms">✨</span><span style="--x:-120px;--y:34px;--delay:120ms">🎉</span><span style="--x:120px;--y:30px;--delay:160ms">🌟</span><span style="--x:-48px;--y:-65px;--delay:220ms">🎊</span><span style="--x:50px;--y:62px;--delay:260ms">✨</span></div><strong>是不是！信我一道就對了🤡</strong><div class="helper-win-target">參考目標號碼：<strong id="helperWinTargetDisplay">'+H.target+'</strong> <button type="button" class="helper-target-edit" id="helperTargetEdit" aria-label="修改參考目標號碼" title="修改參考目標號碼">✏️</button></div><div class="helper-win-actions"><button type="button" id="helperResetAgain" class="player-primary">再幫一次🙏</button><button type="button" id="helperMessageShare" class="helper-link-toggle" aria-label="分享目前進度" title="分享目前進度">🔗</button></div>';$('helperMessageShare').onclick=()=>{ $('helperLinkPanel').hidden=false;$('helperLinkToggle').setAttribute('aria-expanded','true');$('helperLinkTogglePlay').setAttribute('aria-expanded','true');$('helperExportCode').value=encodeHelperSave();$('helperCopyCodeBtn').disabled=false; };bindTargetEdit();
       $('helperResetAgain').onclick=()=>resetHelper();
     }
-    $('helperExportCode').value='';$('helperCopyCodeBtn').disabled=true;
+    $('helperExportCode').value='';$('helperCopyCodeBtn').disabled=true;persistHelperState();
   }
   $('helperExportBtn').addEventListener('click',()=>{try{$('helperExportCode').value=encodeHelperSave();$('helperCopyCodeBtn').disabled=false;}catch(e){alert('產生存檔碼失敗：'+e.message);}});
   $('helperCopyCodeBtn').addEventListener('click',async()=>{const code=$('helperExportCode').value;if(!code)return;try{await navigator.clipboard.writeText(code);alert('存檔碼已複製，可以分享給其他人囉！');}catch(e){$('helperExportCode').focus();$('helperExportCode').select();alert('瀏覽器未允許自動複製，已選取存檔碼，請手動複製。');}});
   $('helperImportBtn').addEventListener('click',()=>{try{const d=decodeHelperSave($('helperImportCode').value);if(!confirm(`即將載入存檔：${d.total} 洞、${d.rows} 行 × ${d.cols} 列、已排除 ${d.excluded.length} 洞。這會取代目前小幫手的進度，確定繼續嗎？`))return;applyHelperSave(d);$('helperImportCode').value='';$('helperLinkPanel').hidden=true;$('helperLinkToggle').setAttribute('aria-expanded','false');$('helperLinkTogglePlay').setAttribute('aria-expanded','false');}catch(e){alert('無法匯入存檔：'+e.message);}});
-  $('helperResetBtn').addEventListener('click',()=>{if(confirm('確定重置隨機選位小幫手？目前排除位置與選位紀錄都會清除。'))resetHelper();});
+  $('helperResetPlay').addEventListener('click',()=>{if(confirm('確定重置本次選位？目前排除位置與選位紀錄都會清除。'))resetHelper();});
   $('helperStart').addEventListener('click',()=>{normalizeDimensions('total');const target=Number($('helperTarget').value);if(!Number.isInteger(target)||target<1||target>H.total){alert(`目標號碼必須介於 1～${H.total}。`);return;}H.target=target;H.excluded.clear();H.history=[];$('helperSetup').hidden=true;$('helperSetupLinkToolbar').hidden=true;$('helperPlay').hidden=false;$('helperMessage').hidden=true;renderExcluded();choose();});
-  // Reset on every successful login and logout, so no previous user's exclusions survive.
-  document.addEventListener('scratch:user-login',resetHelper);
-  document.addEventListener('scratch:user-logout',resetHelper);
-  resetHelper();
+  // Local progress belongs to this browser/site origin; account events must not erase it.
+  ['helperTotal','helperRows','helperCols','helperTarget'].forEach(id=>$(id).addEventListener('input',()=>persistHelperState()));
+  bindTargetEdit();
+  restoreHelperState();
 })();
 
 </script>
