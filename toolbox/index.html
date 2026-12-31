@@ -2,9 +2,10 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
+  <meta name="apple-mobile-web-app-title" content="🧰 阿敏小工具">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#2563eb">
-<title>阿敏工具箱🧰</title>
+<title>🧰 阿敏小工具</title>
 <style>
 
     :root {
@@ -1096,8 +1097,6 @@ button{transition:transform .14s ease,box-shadow .14s ease,background .14s ease}
 body { padding: 16px; }
 .toolbox-standalone-header { max-width: 900px; margin: 0 auto 18px; padding: 22px; text-align:center; background:linear-gradient(120deg,#e7f1ff,#fff); border:1px solid #d8e7f8; border-radius:20px; }
 .toolbox-standalone-header h1 { color:#1e40af; font-size:clamp(1.5rem,4vw,2rem); }
-.toolbox-home-link { display:inline-flex; align-items:center; gap:6px; margin-bottom:12px; color:#2563eb; text-decoration:none; font-size:.9rem; font-weight:700; }
-.toolbox-home-link:hover { text-decoration:underline; }
 .toolbox-standalone-header p { color:#64748b; margin-top:5px; }
 .player-toolbox { position:static!important; display:flex!important; align-items:stretch!important; max-width:900px; margin:0 auto; }
 .player-toolbox-toggle { display:none!important; }
@@ -1116,7 +1115,6 @@ body { padding: 16px; }
 </head>
 <body>
 <header class="toolbox-standalone-header">
-<a class="toolbox-home-link" href="../">← 回阿敏工具箱首頁</a>
 <h1>🧰 阿敏工具箱</h1>
 <p>離線玩家小工具・開啟即可使用</p>
 </header>
@@ -1145,13 +1143,6 @@ body { padding: 16px; }
           <label>手動新增排除位置（洞位序號）<div class="player-inline"><input id="helperManualExclude" type="number" min="1" placeholder="洞位序號"><button type="button" id="helperAddExclude">加入排除</button></div></label>
           <div class="helper-history-title">已排除位置（點擊可移除）</div><div id="helperExcludeList" class="helper-exclude-list">尚無排除位置</div>
           <div class="helper-history-title">本次選位紀錄</div><div id="helperHistoryList" class="helper-history-list">尚無紀錄</div>
-          <div class="helper-history-title">設定檔管理</div>
-          <div class="player-inline" style="gap:8px;flex-wrap:wrap">
-            <button type="button" id="helperExportConfig" class="player-primary" style="flex:1;min-width:130px">⬇️ 匯出設定</button>
-            <button type="button" id="helperImportConfigBtn" class="player-primary" style="flex:1;min-width:130px;background:#475569">⬆️ 匯入設定</button>
-            <input type="file" id="helperImportConfigFile" accept=".json,application/json" hidden>
-          </div>
-          <p class="player-tool-hint">可保存總洞數、行列排列、參考號碼、排除名單及本次紀錄；匯入會取代目前選位設定。</p>
         </div>
         <div id="helperResult" class="helper-result"></div>
         <div id="helperActions" class="helper-actions"></div>
@@ -1457,29 +1448,6 @@ body { padding: 16px; }
   $('helperAddExclude').addEventListener('click',()=>{const n=Number($('helperManualExclude').value);if(!Number.isInteger(n)||n<1||n>H.total){alert(`請輸入 1～${H.total} 的洞位序號。`);return;}if(H.excluded.has(n)){alert(`洞位 ${n} 已在排除名單中，不會重複新增紀錄。`);return;}H.excluded.add(n);H.history.push({position:n,result:'手動排除'});$('helperManualExclude').value='';renderExcluded();renderStats();if(H.current===n){H.current=null;$('helperResult').textContent='目前選中的洞位已加入排除名單，請重新選位。';renderActions();}});
   function resetHelper(){H.excluded.clear();H.history=[];H.current=null;$('helperTotal').value=300;$('helperRows').value=12;$('helperCols').value=25;$('helperTarget').value=88;normalizeDimensions('total');$('helperMessage').hidden=true;$('helperPlay').hidden=true;$('helperSetup').hidden=false;$('helperResult').textContent='';$('helperManualExclude').value='';$('helperSettingsPanel').hidden=true;$('helperSettingsToggle').setAttribute('aria-expanded','false');renderExcluded();renderStats();}
   $('helperResetBtn').addEventListener('click',()=>{if(confirm('確定重置隨機選位小幫手？目前排除位置與選位紀錄都會清除。'))resetHelper();});
-  $('helperExportConfig').addEventListener('click',()=>{
-    const payload={format:'amin-random-position-config',version:1,exportedAt:new Date().toISOString(),total:H.total,rows:H.rows,cols:H.cols,target:H.target,excluded:[...H.excluded].sort((a,b)=>a-b),history:H.history.map(x=>({position:x.position,result:x.result}))};
-    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`阿敏隨機選位設定-${H.total}洞-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
-  });
-  $('helperImportConfigBtn').addEventListener('click',()=>$('helperImportConfigFile').click());
-  $('helperImportConfigFile').addEventListener('change',async e=>{
-    const file=e.target.files&&e.target.files[0];if(!file)return;
-    try{
-      const data=JSON.parse(await file.text());
-      const total=Number(data.total),rows=Number(data.rows),cols=Number(data.cols),target=Number(data.target);
-      if(data.format!=='amin-random-position-config'||data.version!==1)throw new Error('這不是支援的阿敏隨機選位設定檔。');
-      if(!Number.isInteger(total)||total<1||total>1000||!Number.isInteger(rows)||rows<1||rows>1000||!Number.isInteger(cols)||cols<1||cols>1000||rows*cols<total)throw new Error('洞數或行列設定不正確，請確認設定檔。');
-      if(!Number.isInteger(target)||target<1||target>total)throw new Error('參考目標號碼超出總洞數範圍。');
-      if(!Array.isArray(data.excluded)||data.excluded.some(n=>!Number.isInteger(n)||n<1||n>total))throw new Error('排除名單格式不正確，或包含超出範圍的洞位。');
-      const excluded=[...new Set(data.excluded)];
-      const history=Array.isArray(data.history)?data.history.filter(x=>x&&Number.isInteger(x.position)&&x.position>=1&&x.position<=total&&typeof x.result==='string').map(x=>({position:x.position,result:x.result})):[];
-      if(!confirm(`即將匯入設定：\n總洞數：${total}\n排列：${rows} 行 × ${cols} 列\n參考目標號碼：${target}\n排除位置：${excluded.length} 個\n\n匯入會取代目前的排除名單及選位紀錄，是否繼續？`))return;
-      H.total=total;H.rows=rows;H.cols=cols;H.target=target;H.excluded=new Set(excluded);H.history=history;H.current=null;
-      $('helperTotal').value=total;$('helperRows').value=rows;$('helperCols').value=cols;$('helperTarget').max=total;$('helperTarget').value=target;
-      $('helperDimensionHint').textContent=`已匯入排列：${rows} 行 × ${cols} 列（容量 ${rows*cols} 格，實際可選 ${total} 洞）。`;
-      $('helperSetup').hidden=true;$('helperPlay').hidden=false;$('helperMessage').hidden=true;$('helperSettingsPanel').hidden=false;$('helperSettingsToggle').setAttribute('aria-expanded','true');$('helperResult').textContent='設定已匯入，請按「再選一洞」開始隨機選位。';$('helperActions').innerHTML='';renderExcluded();renderStats();alert('設定匯入成功！');
-    }catch(err){alert(`匯入失敗：${err.message||'檔案讀取錯誤'}`);}finally{e.target.value='';}
-  });
   $('helperStart').addEventListener('click',()=>{normalizeDimensions('total');const target=Number($('helperTarget').value);if(!Number.isInteger(target)||target<1||target>H.total){alert(`目標號碼必須介於 1～${H.total}。`);return;}H.target=target;H.excluded.clear();H.history=[];$('helperSetup').hidden=true;$('helperPlay').hidden=false;$('helperMessage').hidden=true;renderExcluded();choose();});
   // Reset on every successful login and logout, so no previous user's exclusions survive.
   document.addEventListener('scratch:user-login',resetHelper);
