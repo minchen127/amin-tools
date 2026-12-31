@@ -2,9 +2,8 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
-  <meta name="apple-mobile-web-app-title" content="🎟️ 阿敏刮刮樂">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🎟️ 阿敏刮刮樂</title>
+  <title>阿敏刮刮樂 V30｜純離線管理版</title>
   <style>
     :root {
       --bg-color: #f3f4f6;
@@ -2527,7 +2526,7 @@ button{transition:transform .14s ease,box-shadow .14s ease,background .14s ease}
       <button id="customAssign">修改已刮開號碼</button>
       <button id="customShuffle" class="secondary">重新隨機未開號碼</button>
     </div>
-    <div class="local-platform-note" id="customLayoutStatus">直接輸入目前已刮開的號碼與要替換成的未開號碼。系統會先驗證目標號碼確實已刮開，再交換號碼並保留原洞位的刮開狀態。</div>
+    <div class="local-platform-note" id="customLayoutStatus">「已刮開的目標數字」必須確實已刮開；「替換成指定號碼」可輸入任何號碼，不限原本是否已刮開。系統會依兩個原位置的刮開狀態更新版面。</div>
     <div class="local-platform-note" id="customLayoutHistory">尚無版面修改紀錄。</div>`;
   const platformBar = document.querySelector('.local-platform-bar');
   const settingsBodyForTools = document.getElementById('settingsBody');
@@ -2606,20 +2605,26 @@ button{transition:transform .14s ease,box-shadow .14s ease,background .14s ease}
     if(!validatePermutation(boardNumbers)){alert('目前盤面資料驗證失敗，請先重新洗牌。');return;}
     const target=boardNumbers.indexOf(oldNum), other=boardNumbers.indexOf(newNum);
     if(target<0 || !scratchedSet.has(oldNum)){alert(`#${oldNum} 目前並非已刮開號碼，請輸入一個確實已刮開的號碼。`);return;}
-    if(other<0 || scratchedSet.has(newNum)){alert(`#${newNum} 目前不是未開號碼，請指定一個尚未刮開的號碼。`);return;}
+    if(other<0){alert(`#${newNum} 不在目前盤面號碼範圍內，請確認輸入。`);return;}
     if(oldNum===newNum){$c('customLayoutStatus').textContent=`#${oldNum} 已經是目前號碼，不需要修改。`;return;}
+    // 允許替換號碼原本已刮開或未刮開；兩個位置各自保留原本的刮開狀態。
+    const replacementWasScratched=scratchedSet.has(newNum);
     [boardNumbers[target],boardNumbers[other]]=[boardNumbers[other],boardNumbers[target]];
-    scratchedSet.delete(oldNum); scratchedSet.add(newNum);
-    const historyItem=history.find(x=>Number(x.num)===oldNum);
-    if(historyItem){historyItem.num=newNum;historyItem.prizeName=prizes[newNum]||'';}
+    scratchedSet.delete(oldNum); scratchedSet.delete(newNum);
+    scratchedSet.add(newNum); // 來源位置原本已刮開，替換後的新號碼仍視為已刮開。
+    if(replacementWasScratched) scratchedSet.add(oldNum); // 替換號碼原位置若已刮開，交換後該位置也維持已刮開。
+    const sourceHistory=history.find(x=>Number(x.num)===oldNum);
+    const replacementHistory=replacementWasScratched?history.find(x=>Number(x.num)===newNum):null;
+    if(sourceHistory){sourceHistory.num=newNum;sourceHistory.prizeName=prizes[newNum]||'';}
+    if(replacementHistory){replacementHistory.num=oldNum;replacementHistory.prizeName=prizes[oldNum]||'';}
     const b=ensureLayoutStore(); b.workingFixedPositions ||= {};
     const active=b.customLayouts.find(x=>x.id===b.activeCustomLayoutId);
     const fixedMap=active ? (active.fixedPositions ||= {}) : b.workingFixedPositions;
     if (Object.prototype.hasOwnProperty.call(fixedMap, String(other))) fixedMap[other]=oldNum;
     fixedMap[target]=newNum; b.workingFixedPositions=clone(fixedMap);
-    if(!validatePermutation(boardNumbers)){[boardNumbers[target],boardNumbers[other]]=[boardNumbers[other],boardNumbers[target]];scratchedSet.delete(newNum);scratchedSet.add(oldNum);if(historyItem){historyItem.num=oldNum;historyItem.prizeName=prizes[oldNum]||'';}alert('驗證未通過，已取消本次修改。');return;}
+    if(!validatePermutation(boardNumbers)){[boardNumbers[target],boardNumbers[other]]=[boardNumbers[other],boardNumbers[target]];scratchedSet.delete(newNum);scratchedSet.delete(oldNum);scratchedSet.add(oldNum);if(replacementWasScratched)scratchedSet.add(newNum);if(sourceHistory){sourceHistory.num=oldNum;sourceHistory.prizeName=prizes[oldNum]||'';}if(replacementHistory){replacementHistory.num=newNum;replacementHistory.prizeName=prizes[newNum]||'';}alert('驗證未通過，已取消本次修改。');return;}
     redraw();recordRevision(`將已刮開號碼 #${oldNum} 修改為 #${newNum}`);
-    $c('customLayoutStatus').textContent=`已將已刮開號碼 #${oldNum} 修改為 #${newNum}；原洞位維持已刮開，指定號碼原位置維持未開。`;
+    $c('customLayoutStatus').textContent=`已將已刮開號碼 #${oldNum} 替換為 #${newNum}；兩個位置均依替換前各自的刮開狀態保留。`;
   });
   $c('customShuffle').addEventListener('click',async()=>{
     if(!await verifyAdminPassword('請輸入管理員密碼以重新隨機未開號碼：'))return;
