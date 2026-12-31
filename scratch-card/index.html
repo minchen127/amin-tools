@@ -1,12 +1,2722 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>阿敏刮刮樂</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>阿敏刮刮樂 V30｜純離線管理版</title>
+  <style>
+    :root {
+      --bg-color: #f3f4f6;
+      --card-bg: #ffffff;
+      --primary: #dc2626;
+      --primary-hover: #b91c1c;
+      --gold: #f59e0b;
+      --gold-bg: #fef3c7;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 98vw;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .settings-panel-title.is-collapsed {
+      justify-content: flex-end;
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: 0;
+      min-height: 14px;
+    }
+    .settings-panel-title.is-collapsed > span {
+      display: none;
+    }
+    .settings-panel-title.is-collapsed .settings-lock-toggle {
+      position: fixed;
+      top: 12px;
+      right: 14px;
+      z-index: 1000;
+      opacity: 1;
+      background: #ffffff !important;
+      border: 1px solid #d1d5db !important;
+      border-radius: 10px !important;
+      padding: 8px 10px !important;
+      box-shadow: 0 2px 10px rgba(0,0,0,.14) !important;
+    }
+    .settings-lock-toggle {
+      background: transparent !important;
+      border: 0 !important;
+      color: #9ca3af !important;
+      padding: 1px 3px !important;
+      min-width: 0;
+      font-size: 0.78rem !important;
+      line-height: 1;
+      opacity: 1;
+      box-shadow: none !important;
+    }
+    .settings-lock-toggle:hover {
+      opacity: 0.9;
+      color: #6b7280 !important;
+      background: transparent !important;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #374151;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .dimension-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dimension-box input {
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .dimension-box span {
+      font-weight: 700;
+      color: #6b7280;
+    }
+
+    .helper-hint {
+      font-size: 0.78rem;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+
+    .helper-hint.warn {
+      color: #d97706;
+      font-weight: 600;
+    }
+
+    /* 玩家專用浮動隨機選位工具 */
+    .position-widget {
+      position: fixed;
+      right: 170px;
+      bottom: 20px;
+      z-index: 1090;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+    .position-float-toggle {
+      background: #0f766e;
+      color: #fff;
+      border: 1px solid #0f766e;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: .92rem;
+      box-shadow: 0 6px 18px rgba(0,0,0,.22);
+    }
+    .position-float-toggle:hover { background: #115e59; }
+    .position-float-box {
+      display: none;
+      width: min(340px, calc(100vw - 32px));
+      max-height: min(70vh, 560px);
+      overflow-y: auto;
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.28);
+    }
+    .position-float-box.open { display: block; animation: slideUp .2s ease-out; }
+    .position-float-header { display:flex; justify-content:space-between; align-items:center; color:#065f46; margin-bottom:10px; }
+    .position-float-close { background:transparent; color:#065f46; padding:3px 8px; font-size:1rem; }
+    .position-float-hint { font-size:.8rem; color:#047857; margin-bottom:10px; }
+    .position-result {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #d1fae5;
+      color: #064e3b;
+      text-align: center;
+    }
+    .position-result-number { font-size: 1.65rem; font-weight: 900; letter-spacing: .04em; }
+    .position-result-note { font-size: .76rem; color: #065f46; margin-top: 5px; }
+    .hole.position-highlight {
+      outline: 4px solid #ef4444;
+      outline-offset: 4px;
+      box-shadow: 0 0 0 8px rgba(250, 204, 21, .45), 0 0 22px 10px rgba(239, 68, 68, .75);
+      z-index: 8;
+      animation: positionPulse 1s ease-in-out infinite;
+    }
+    .hole.position-highlight::after {
+      content: "🎯";
+      position: absolute;
+      top: -18px;
+      right: -18px;
+      z-index: 9;
+      font-size: 1.45rem;
+      line-height: 1;
+      filter: drop-shadow(0 1px 2px #fff);
+      pointer-events: none;
+    }
+    @keyframes positionPulse {
+      0%, 100% { outline-color: #ef4444; transform: scale(1); }
+      50% { outline-color: #facc15; transform: scale(1.12); }
+    }
+    /* 防誤觸：第一次點選先預選，第二次點同一洞才正式刮開 */
+    .hole.confirm-pending {
+      outline: 4px solid #38bdf8;
+      outline-offset: 4px;
+      box-shadow: 0 0 0 8px rgba(56,189,248,.28), 0 0 20px 8px rgba(14,165,233,.65);
+      z-index: 7;
+      animation: confirmPulse .75s ease-in-out infinite;
+    }
+    .hole.confirm-pending::before {
+      content: "再點一下確認";
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 12px);
+      transform: translateX(-50%);
+      white-space: nowrap;
+      background: #075985;
+      color: #fff;
+      border: 1px solid #7dd3fc;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      z-index: 12;
+      pointer-events: none;
+      box-shadow: 0 3px 10px rgba(0,0,0,.3);
+    }
+    @keyframes confirmPulse {
+      0%,100% { outline-color:#0ea5e9; transform:scale(1); }
+      50% { outline-color:#bae6fd; transform:scale(1.09); }
+    }
+    .admin-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .preview-banner {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1200;
+      width: min(680px, calc(100vw - 28px));
+      box-shadow: 0 8px 24px rgba(0,0,0,.22);
+      pointer-events: none;
+    }
+    .preview-banner.active { display: block; }
+    .position-target-input {
+      width: 100px;
+      padding: 7px 9px;
+      border: 1px solid #6ee7b7;
+      border-radius: 7px;
+      text-align: center;
+      font-weight: 700;
+      background: #fff;
+    }
+
+    .picker-exclude {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: .84rem;
+      color: #1e3a8a;
+      cursor: pointer;
+    }
+    .picker-placeholder {
+      font-size: .84rem;
+      color: #64748b;
+    }
+
+    .picker-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .picker-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #1e3a8a;
+    }
+
+    .picker-field input[type="number"] {
+      width: 78px;
+      padding: 6px 8px;
+      border: 1px solid #93c5fd;
+      border-radius: 6px;
+      text-align: center;
+      font-weight: 700;
+      background: white;
+    }
+
+    .picker-field input[type="text"] {
+      width: 170px;
+      padding: 6px 10px;
+      border: 1px solid #93c5fd;
+      border-radius: 6px;
+      background: white;
+    }
+
+    .picker-result-area {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+    }
+
+    .ball-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      height: 36px;
+      padding: 0 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #60a5fa, #1d4ed8);
+      color: white;
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 2px 5px rgba(29, 78, 216, 0.35);
+      animation: popIn 0.2s ease-out;
+    }
+
+    .prize-input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .prize-input-row input[type="number"] {
+      width: 150px;
+    }
+
+    .prize-input-row input[type="text"] {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    button {
+      padding: 8px 15px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: white;
+    }
+    .btn-accent:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background-color: #374151;
+      color: white;
+    }
+    .btn-secondary:hover {
+      background-color: #1f2937;
+    }
+
+    .btn-outline {
+      background-color: white;
+      border: 1px solid #d1d5db;
+      color: #374151;
+    }
+    .btn-outline:hover {
+      background-color: #f9fafb;
+    }
+
+    .btn-warning {
+      background-color: #f59e0b;
+      color: #1f2937;
+      font-weight: 700;
+    }
+    .btn-warning:hover {
+      background-color: #d97706;
+      color: white;
+    }
+
+    .prize-tags {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .prize-tag {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #7c2d12;
+      padding: 10px 12px;
+      border-radius: 13px;
+      font-size: .9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 3px 10px rgba(15,23,42,.06);
+    }
+    .prize-edit-fields { display:grid; grid-template-columns: 76px minmax(90px,1fr) 42px auto auto; gap:6px; width:100%; align-items:center; }
+    .prize-edit-fields input[type="number"], .prize-edit-fields input[type="text"] { min-width:0; width:100%; padding:7px 8px; border:1px solid #d1d5db; border-radius:7px; }
+    .prize-edit-fields input[type="color"] { width:38px; height:34px; padding:2px; border:1px solid #d1d5db; border-radius:7px; background:#fff; }
+    .prize-save-btn { padding:7px 9px; background:#0f766e; color:white; font-size:.8rem; }
+    .prize-delete-btn { padding:7px 9px; background:#b91c1c; color:white; font-size:.8rem; }
+    .prize-tag.won { opacity:.7; }
+    .player-prize-heading { font-weight:800; color:#fbbf24; margin-bottom:8px; text-shadow:0 1px 3px rgba(0,0,0,.35); }
+    .player-prize-heading strong { color:#ffffff; font-weight:900; }
+    .status-prize-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .status-prize-item { display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border-radius:11px; border:2px solid var(--prize-border,#d97706); background:var(--prize-bg,#f59e0b); color:var(--prize-text,#1f2937); font-size:.88rem; font-weight:800; box-shadow:0 3px 9px rgba(0,0,0,.2); text-shadow:0 1px 0 rgba(255,255,255,.12); }
+    .status-prize-item.won { filter:saturate(.55); opacity:.88; text-decoration:line-through; }
+
+    .prize-tag.won {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+      text-decoration: line-through;
+      opacity: 0.8;
+    }
+
+    .prize-tag span.remove-tag {
+      cursor: pointer;
+      font-weight: bold;
+      color: #b45309;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #1f2937;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 0.95rem;
+    }
+
+    .stats strong {
+      color: #fbbf24;
+      font-size: 1.1rem;
+    }
+
+    .status-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .btn-restart {
+      background: #059669;
+      color: #fff;
+      display: none;
+    }
+    .btn-restart:hover { background: #047857; }
+
+    .preview-banner {
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      color: #92400e;
+      padding: 10px 18px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-weight: 700;
+    }
+
+    .preview-banner.active {
+      display: flex;
+    }
+
+    .board-wrapper {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 18px 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      border: 1px solid var(--border);
+      width: 100%;
+      overflow-x: auto;
+      text-align: center;
+    }
+
+    .layout-badge {
+      display: inline-block;
+      font-size: 0.86rem;
+      color: #4b5563;
+      background: #f3f4f6;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      border: 1px solid #e5e7eb;
+      font-weight: 600;
+    }
+
+    .board-scroll-inner {
+      display: flex;
+      justify-content: center;
+      min-width: min-content;
+      margin: 0 auto;
+    }
+
+    .board-grid {
+      display: grid;
+      justify-content: center;
+      width: max-content;
+    }
+
+    .hole {
+      border-radius: 50%;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .hole.unscratched {
+      background-color: #000000;
+      box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.18), 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .hole.unscratched:hover {
+      transform: scale(1.08);
+      background-color: #18181b;
+      z-index: 2;
+    }
+
+    .hole.scratched {
+      background-color: #f9fafb;
+      border: 1.5px solid #d1d5db;
+      color: #374151;
+      cursor: default;
+      animation: popIn 0.2s ease-out;
+    }
+
+    .hole.scratched.preview-temp {
+      background-color: #f3f4f6;
+      border: 1.5px dashed #9ca3af;
+      color: #6b7280;
+    }
+
+    .hole.scratched .num {
+      line-height: 1;
+    }
+
+    .hole.scratched.winner {
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
+      border: 2px solid #b45309;
+      color: #78350f;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.65);
+    }
+
+    .hole.scratched.winner .badge {
+      background: #dc2626;
+      color: white;
+      padding: 0 3px;
+      border-radius: 3px;
+      margin-top: 1px;
+      line-height: 1.15;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0.5; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      background: #111827;
+      color: white;
+      padding: 16px 22px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      border-left: 5px solid var(--gold);
+      z-index: 1000;
+      display: none;
+      animation: slideUp 0.25s ease-out;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .toast h4 {
+      color: #fbbf24;
+      margin-bottom: 4px;
+      font-size: 1.05rem;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .history-list {
+      max-height: 150px;
+      overflow-y: auto;
+      font-size: 0.88rem;
+      color: #4b5563;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .history-item {
+      background: #f3f4f6;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .history-item.is-win {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+      font-weight: 700;
+    }
+
+    /* 可收合浮動計算機小工具 */
+    .calc-widget {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1100;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .calc-toggle-btn {
+      background: #111827;
+      color: #fbbf24;
+      border: 1px solid #374151;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .calc-toggle-btn:hover {
+      background: #1f2937;
+      transform: translateY(-1px);
+    }
+
+    .calc-box {
+      width: 280px;
+      background: #1f2937;
+      color: white;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      border: 1px solid #374151;
+      display: none;
+    }
+
+    .calc-box.open {
+      display: block;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    .calc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: #9ca3af;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .calc-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .calc-tab {
+      flex: 1; padding: 7px 8px; background: #374151; color: #d1d5db;
+      border: 1px solid #4b5563; border-radius: 7px; font-size: 0.82rem;
+    }
+    .calc-tab.active { background: #1d4ed8; color: #fff; border-color: #3b82f6; }
+    .calc-history-panel { display: none; }
+    .calc-history-panel.active { display: block; }
+    .calc-history-list { max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
+    .calc-history-item { background: #111827; border: 1px solid #374151; border-radius: 7px; padding: 8px 10px; }
+    .calc-history-expression { color: #9ca3af; font-size: 0.76rem; word-break: break-all; }
+    .calc-history-result { color: #fbbf24; font-size: 1rem; font-weight: 800; text-align: right; word-break: break-all; }
+    .calc-history-empty { color: #9ca3af; text-align: center; font-size: 0.82rem; padding: 18px 4px; }
+    .calc-history-tools { display: flex; justify-content: flex-end; margin-top: 8px; }
+    .calc-history-clear { background: #4b5563; color: #fff; font-size: 0.76rem; padding: 5px 9px; }
+
+    .calc-close {
+      background: transparent;
+      color: #9ca3af;
+      padding: 2px 6px;
+      font-size: 1rem;
+    }
+    .calc-close:hover {
+      color: white;
+    }
+
+    .calc-display {
+      background: #111827;
+      border: 1px solid #374151;
+      border-radius: 8px;
+      padding: 8px 12px;
+      text-align: right;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .calc-expr {
+      font-size: 0.78rem;
+      color: #9ca3af;
+      min-height: 18px;
+      word-break: break-all;
+    }
+
+    .calc-val {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #fbbf24;
+      word-break: break-all;
+    }
+
+    .calc-keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .calc-keys button {
+      padding: 10px 0;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      background: #374151;
+      color: white;
+    }
+
+    .calc-keys button:hover {
+      background: #4b5563;
+    }
+
+    .calc-keys button.op {
+      background: #2563eb;
+    }
+    .calc-keys button.op:hover {
+      background: #1d4ed8;
+    }
+
+    .calc-keys button.fn {
+      background: #4b5563;
+      color: #fcd34d;
+    }
+
+    .calc-keys button.eq {
+      background: #dc2626;
+      grid-column: span 2;
+    }
+    .calc-keys button.eq:hover {
+      background: #b91c1c;
+    }
+
+    @media (max-width: 640px) {
+      .picker-widget { right: 10px; bottom: 82px; }
+      .picker-float-box { width: min(340px, calc(100vw - 20px)); }
+      .status-prize-list { max-width: 100%; }
+      .status-bar { align-items: flex-start; }
+    }
+  
+/* 玩家工具箱：單一浮層、互斥展開，避免多個工具互相遮擋 */
+.player-toolbox{position:fixed;right:20px;bottom:20px;z-index:1105;display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+.player-toolbox-toggle{border:0;border-radius:999px;padding:12px 18px;background:linear-gradient(135deg,#2563eb,#1e40af);color:white;font-weight:800;box-shadow:0 7px 22px #1e40af40}
+.player-toolbox-panel{display:none;width:min(440px,calc(100vw - 24px));max-height:min(84vh,820px);overflow:auto;padding:14px;background:#f8fbff;border:1px solid #bfdbfe;border-radius:16px;box-shadow:0 16px 44px #0f172a35;overscroll-behavior:contain}
+.player-toolbox-panel.open{display:block}
+/* v29：工具箱展開時整個固定定位容器提升至一般浮動工具之上，避免 AI 選位入口遮擋 */
+.player-toolbox.toolbox-open{z-index:12000!important}
+.player-toolbox.toolbox-open .player-toolbox-panel{position:relative;z-index:1}
+.player-toolbox-head{display:flex;justify-content:space-between;align-items:center;color:#1e40af;margin-bottom:10px;position:sticky;top:-14px;background:#f8fbff;padding:8px 0;z-index:2}
+.player-toolbox-head button{padding:5px 10px}
+.player-tool-section{background:#fff;border:1px solid #dbeafe;border-radius:11px;padding:12px;margin:9px 0;overflow:hidden}
+.player-tool-section summary{font-weight:800;color:#1e40af;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3px 1px}
+.player-tool-section summary::-webkit-details-marker{display:none}
+.player-tool-section summary:after{content:'＋';font-size:18px;color:#64748b}
+.player-tool-section[open] summary:after{content:'－'}
+.player-tool-section[open] summary{padding-bottom:10px;border-bottom:1px solid #eaf1fb;margin-bottom:10px}
+/* 工具箱採單頁模式：進入工具後隱藏其他頁籤，僅以返回箭頭回到工具選單 */
+.player-toolbox-panel.tool-active .player-tool-section:not([open]){display:none}
+.player-toolbox-panel.tool-active .player-tool-section[open]>summary{display:none}
+.tool-back{display:flex;align-items:center;gap:7px;width:100%;border:0;border-bottom:1px solid #e2e8f0;background:transparent;color:#1d4ed8;font-weight:800;text-align:left;padding:4px 2px 12px;margin:0 0 12px;cursor:pointer}
+.tool-back .back-arrow{font-size:22px;line-height:1}
+.player-tool-section label{display:block;font-size:13px;font-weight:650;margin:9px 0;color:#334155}
+.player-tool-section input[type=number]{box-sizing:border-box;width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px}
+.player-tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.player-inline{display:flex;align-items:center;gap:7px}.player-inline input{min-width:0;flex:1}
+.player-check{display:flex!important;align-items:center;gap:7px}
+.player-primary{width:100%;padding:10px 12px;margin-top:8px;background:#2563eb;color:white;border:0;border-radius:9px;font-weight:750}
+.player-tool-result{padding:10px;margin-top:9px;border-radius:9px;background:#eff6ff;min-height:42px;text-align:center}
+.player-ball{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;margin:3px;border-radius:50%;background:linear-gradient(145deg,#60a5fa,#1d4ed8);color:#fff;font-weight:900;box-shadow:0 3px 8px #1e40af35}
+.player-tool-hint{font-size:12px;color:#64748b;margin:5px 0}
+.helper-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0 8px}.helper-stat{font-size:12px;line-height:1.55;color:#475569;margin:0;flex:1}
+.helper-settings-toggle{box-sizing:border-box;flex:0 0 36px;width:36px;height:36px;padding:0;border:1px solid #cbd5e1;border-radius:9px;background:#f8fafc;color:#475569;font-family:Arial,sans-serif;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;text-align:center;transform:none;vertical-align:middle}
+.helper-settings-panel{padding:10px;margin:6px 0 9px;border:1px solid #dbeafe;border-radius:10px;background:#f8fbff}
+.helper-settings-panel[hidden]{display:none!important}
+.helper-settings-panel label{margin:5px 0 8px!important}.helper-settings-panel .player-inline input{width:90px;flex:0 1 120px}.helper-settings-panel .player-inline button{white-space:nowrap;padding:7px 9px;font-size:12px}
+.helper-result{padding:16px 12px;border-radius:12px;background:linear-gradient(135deg,#ecfeff,#dbeafe);text-align:center;color:#1e3a8a;margin:8px 0}.helper-result-label{font-size:12px}.helper-coordinate{font-size:25px;font-weight:900;margin:5px}.helper-result-sub{font-size:12px;color:#475569}
+.helper-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.helper-actions button{min-height:48px;padding:10px 8px;border:1px solid #bfdbfe;border-radius:9px;background:#eff6ff;color:#1e40af;font-weight:700;font-size:12px}.helper-actions button:last-child{background:#fff7ed;color:#9a3412;border-color:#fed7aa}
+.helper-exclude-list{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}.helper-history-title{font-size:12px;font-weight:800;color:#475569;margin-top:10px}.helper-history-list{font-size:12px;color:#64748b;max-height:130px;overflow:auto;padding:5px 0}.helper-history-list div{padding:4px 0;border-bottom:1px dashed #e2e8f0}.exclude-chip{border:1px solid #fca5a5;background:#fff1f2;color:#be123c;border-radius:999px;padding:4px 9px;font-size:12px}
+.helper-message{padding:16px;text-align:center;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;color:#9a3412}.helper-message strong{display:block;margin-bottom:9px}
+.player-tool-section .calc-box{box-sizing:border-box;width:100%;margin:0;background:#1f2937}.player-tool-section .calc-box.open{display:block}.player-tool-section #calcCloseBtn{display:none}
+@media(max-width:520px){.player-toolbox{right:10px;bottom:10px}.player-toolbox-panel{max-height:82vh;width:calc(100vw - 20px)}.helper-actions{grid-template-columns:1fr 1fr}.player-tool-grid{grid-template-columns:1fr 1fr}}
+
+
+/* v27：個人帳戶獨立外觀主題 */
+body[data-theme="ocean"]{--bg-color:#f3f7fc;--card-bg:#fff;--primary:#2563eb;--primary-hover:#1d4ed8;--accent:#2563eb;--accent-hover:#1d4ed8;--text-main:#1e293b;--text-muted:#64748b;--border:#dbe5f1}
+body[data-theme="lavender"]{--bg-color:#f7f4fc;--card-bg:#fff;--primary:#805ad5;--primary-hover:#6b46c1;--accent:#8b5cf6;--accent-hover:#7c3aed;--text-main:#302746;--text-muted:#756987;--border:#e7def5}
+body[data-theme="mint"]{--bg-color:#f0faf6;--card-bg:#fff;--primary:#0f9675;--primary-hover:#087f63;--accent:#0f9675;--accent-hover:#087f63;--text-main:#183b34;--text-muted:#5b776f;--border:#d2eee4}
+body[data-theme="sunset"]{--bg-color:#fff7f0;--card-bg:#fff;--primary:#e87936;--primary-hover:#c65d22;--accent:#ea8b45;--accent-hover:#d97706;--text-main:#493225;--text-muted:#8b6b57;--border:#f4dfcf}
+body[data-theme="midnight"]{--bg-color:#111827;--card-bg:#1f2937;--primary:#93c5fd;--primary-hover:#60a5fa;--accent:#60a5fa;--accent-hover:#3b82f6;--text-main:#e5e7eb;--text-muted:#aab6c7;--border:#374151}
+body[data-theme="lavender"] .container>header{background:linear-gradient(120deg,#eee7fb,#fff);border-color:#e4d9f5}
+body[data-theme="mint"] .container>header{background:linear-gradient(120deg,#d9f5e9,#fff);border-color:#ccebdd}
+body[data-theme="sunset"] .container>header{background:linear-gradient(120deg,#ffead8,#fff);border-color:#f4d8c2}
+body[data-theme="midnight"] .container>header{background:linear-gradient(120deg,#263449,#1f2937);border-color:#3b4a60}
+body[data-theme="midnight"] .panel,body[data-theme="midnight"] .status-bar,body[data-theme="midnight"] .board-wrapper{box-shadow:0 5px 18px #0003;border-color:#374151}
+body[data-theme="midnight"] .account-popover,body[data-theme="midnight"] #authCard,body[data-theme="midnight"] .account-admin-shell{background:#1f2937;color:#e5e7eb;border-color:#475569}
+body[data-theme="midnight"] #authGate{background:radial-gradient(circle at 15% 15%,#263b59 0,transparent 38%),linear-gradient(135deg,#111827,#1e293b 55%,#0f172a)}
+body[data-theme="midnight"] #authCard h2{color:#bfdbfe}body[data-theme="midnight"] #authCard input,body[data-theme="midnight"] #authCard select{background:#111827;color:#e5e7eb;border-color:#475569}
+body[data-theme="midnight"] .account-popover input,body[data-theme="midnight"] .account-popover select{background:#111827;color:#e5e7eb;border-color:#475569}
+body[data-theme="midnight"] .account-hint,body[data-theme="midnight"] .appearance-intro{color:#aab6c7}
+.appearance-intro{font-size:13px;color:#64748b;line-height:1.55;margin:0 0 12px}.theme-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.theme-choice{display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;align-items:center;text-align:left;gap:0 9px;padding:9px;border:1px solid var(--border);border-radius:10px;background:var(--card-bg);color:var(--text-main);cursor:pointer}.theme-choice strong{font-size:13px}.theme-choice small{font-size:11px;color:var(--text-muted)}.theme-choice.active{outline:2px solid var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--card-bg))}.theme-swatch{grid-row:1/3;width:36px;height:36px;border-radius:10px;border:1px solid #0001}.ocean-swatch{background:linear-gradient(135deg,#dbeafe,#2563eb)}.lavender-swatch{background:linear-gradient(135deg,#ede9fe,#8b5cf6)}.mint-swatch{background:linear-gradient(135deg,#d1fae5,#0f9675)}.sunset-swatch{background:linear-gradient(135deg,#ffedd5,#ea8b45)}.midnight-swatch{background:linear-gradient(135deg,#475569,#111827)}
+@media(max-width:430px){.theme-options{grid-template-columns:1fr}}
+
+</style>
+
+<style>
+/* v28 完整個人化操作系統：帳戶設定即時套用 */
+.appearance-panel{width:min(480px,calc(100vw - 24px))}
+.appearance-tabs{display:flex;gap:5px;overflow-x:auto;padding:3px 0 10px;margin-bottom:10px;border-bottom:1px solid var(--border)}
+.appearance-tab{flex:1 0 auto;border:1px solid var(--border);border-radius:8px;background:var(--card-bg);color:var(--text-main);padding:8px 10px;font-size:13px;font-weight:700;cursor:pointer}
+.appearance-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.appearance-section{display:none}.appearance-section.active{display:block}.appearance-section h4{font-size:14px;margin:4px 0 10px;color:var(--text-main)}
+.appearance-choice-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.appearance-choice-list label,.appearance-switch{display:flex!important;align-items:center;gap:9px;margin:0!important;padding:11px;border:1px solid var(--border);border-radius:9px;background:var(--card-bg);color:var(--text-main);font-size:13px!important;cursor:pointer}
+.appearance-choice-list input,.appearance-switch input{width:17px!important;height:17px;accent-color:var(--accent);flex:0 0 auto}
+.appearance-help{font-size:12px;color:var(--text-muted);line-height:1.55;margin-top:10px}.appearance-actions{justify-content:space-between}.system-swatch{background:linear-gradient(90deg,#f8fafc 50%,#1e293b 50%)}
+body[data-theme="ocean"]{background:linear-gradient(180deg,#f7fbff 0%,#edf4fb 100%);color:var(--text-main)}
+body[data-theme="lavender"]{background:linear-gradient(180deg,#fbf9ff 0%,#f1ebfa 100%);color:var(--text-main)}
+body[data-theme="mint"]{background:linear-gradient(180deg,#f7fffb 0%,#e8f7f0 100%);color:var(--text-main)}
+body[data-theme="sunset"]{background:linear-gradient(180deg,#fffaf5 0%,#fff0e3 100%);color:var(--text-main)}
+body[data-theme="midnight"]{background:linear-gradient(180deg,#111827 0%,#0b1220 100%);color:var(--text-main)}
+body[data-theme="system"]{--bg-color:#f3f7fc;--card-bg:#fff;--primary:#2563eb;--primary-hover:#1d4ed8;--accent:#2563eb;--accent-hover:#1d4ed8;--text-main:#1e293b;--text-muted:#64748b;--border:#dbe5f1}
+@media(prefers-color-scheme:dark){body[data-theme="system"]{background:linear-gradient(180deg,#111827 0%,#0b1220 100%);color:var(--text-main);--bg-color:#111827;--card-bg:#1f2937;--primary:#93c5fd;--primary-hover:#60a5fa;--accent:#60a5fa;--accent-hover:#3b82f6;--text-main:#e5e7eb;--text-muted:#aab6c7;--border:#374151}}
+body[data-theme="system"]{background:linear-gradient(180deg,#f7fbff 0%,#edf4fb 100%);color:var(--text-main)}
+body[data-theme="system"] .container>header{background:linear-gradient(120deg,#e7f1ff,#fff);border:1px solid #d8e7f8}
+@media(prefers-color-scheme:dark){body[data-theme="system"] .container>header{background:linear-gradient(120deg,#263449,#1f2937);border-color:#3b4a60}body[data-theme="system"] .panel,body[data-theme="system"] .status-bar,body[data-theme="system"] .board-wrapper{box-shadow:0 5px 18px #0003;border-color:#374151}body[data-theme="system"] .player-toolbox-panel,body[data-theme="system"] .player-toolbox-head{background:#1f2937;color:#e5e7eb;border-color:#475569}body[data-theme="system"] .player-tool-section{background:#263449;border-color:#475569}body[data-theme="system"] .player-tool-section summary,body[data-theme="system"] .player-tool-section label{color:#e5e7eb}body[data-theme="system"] .player-toolbox-panel input{background:#111827;color:#e5e7eb;border-color:#475569}body[data-theme="system"] .account-popover{background:#1f2937;color:#e5e7eb;border-color:#475569}body[data-theme="system"] .account-popover input,body[data-theme="system"] .account-popover select{background:#111827;color:#e5e7eb;border-color:#475569}}
+/* 登入畫面也完整跟隨帳戶主題預覽 */
+body[data-theme="ocean"] #authGate{background:radial-gradient(circle at 15% 15%,#dbeafe 0,transparent 38%),linear-gradient(135deg,#eff6ff,#dbeafe 55%,#f8fbff)}
+body[data-theme="lavender"] #authGate{background:radial-gradient(circle at 15% 15%,#ede9fe 0,transparent 38%),linear-gradient(135deg,#faf7ff,#e9ddfa 55%,#fdfbff)}
+body[data-theme="lavender"] #authCard{border:1px solid #e4d9f5}body[data-theme="lavender"] #authCard h2{color:#6b46c1}
+body[data-theme="mint"] #authGate{background:radial-gradient(circle at 15% 15%,#d1fae5 0,transparent 38%),linear-gradient(135deg,#f0fdf7,#d9f5e9 55%,#fbfffd)}
+body[data-theme="mint"] #authCard{border:1px solid #ccebdd}body[data-theme="mint"] #authCard h2{color:#087f63}
+body[data-theme="sunset"] #authGate{background:radial-gradient(circle at 15% 15%,#ffedd5 0,transparent 38%),linear-gradient(135deg,#fffaf5,#ffead8 55%,#fffdfb)}
+body[data-theme="sunset"] #authCard{border:1px solid #f4d8c2}body[data-theme="sunset"] #authCard h2{color:#c65d22}
+@media(prefers-color-scheme:dark){body[data-theme="system"] #authGate{background:radial-gradient(circle at 15% 15%,#263b59 0,transparent 38%),linear-gradient(135deg,#111827,#1e293b 55%,#0f172a)}body[data-theme="system"] #authCard{background:#1f2937;color:#e5e7eb;border-color:#475569}body[data-theme="system"] #authCard h2{color:#bfdbfe}body[data-theme="system"] #authCard input,body[data-theme="system"] #authCard select{background:#111827;color:#e5e7eb;border-color:#475569}}
+/* 深色主題延伸至工具箱、表單與彈出面板 */
+body[data-theme="midnight"] .player-toolbox-panel,body[data-theme="midnight"] .player-toolbox-head{background:#1f2937;color:#e5e7eb;border-color:#475569}
+body[data-theme="midnight"] .player-tool-section{background:#263449;border-color:#475569}body[data-theme="midnight"] .player-tool-section summary,body[data-theme="midnight"] .player-tool-section label{color:#e5e7eb}body[data-theme="midnight"] .player-toolbox-panel input{background:#111827;color:#e5e7eb;border-color:#475569}body[data-theme="midnight"] .player-tool-result,body[data-theme="midnight"] .helper-settings-panel{background:#263449;color:#e5e7eb;border-color:#475569}body[data-theme="midnight"] .helper-result{background:linear-gradient(135deg,#263449,#1e3a5f);color:#dbeafe}body[data-theme="midnight"] .helper-stat,body[data-theme="midnight"] .helper-history-title,body[data-theme="midnight"] .helper-history-list,body[data-theme="midnight"] .player-tool-hint{color:#cbd5e1}
+body[data-theme="midnight"] .account-popover{background:#1f2937;color:#e5e7eb;border-color:#475569}body[data-theme="midnight"] .panel-title,body[data-theme="midnight"] .form-group label,body[data-theme="midnight"] .dimension-box span,body[data-theme="midnight"] .helper-hint{color:#e5e7eb}body[data-theme="midnight"] .form-group input,body[data-theme="midnight"] .form-group select,body[data-theme="midnight"] input,body[data-theme="midnight"] select,body[data-theme="midnight"] textarea{background:#111827;color:#e5e7eb;border-color:#475569}body[data-theme="midnight"] .appearance-choice-list label,body[data-theme="midnight"] .appearance-tab{background:#263449;color:#e5e7eb;border-color:#475569}body[data-theme="midnight"] .appearance-tab.active{background:#2563eb;color:#fff}body[data-theme="midnight"] .theme-choice{background:#263449;color:#e5e7eb}
+/* 字級設定：整體基準與常用固定字級同步放大 */
+body[data-font-size="small"]{font-size:14px}body[data-font-size="normal"]{font-size:16px}body[data-font-size="large"]{font-size:18px}body[data-font-size="xlarge"]{font-size:20px}
+body[data-font-size="large"] :where(p,li,td,th,summary,small,label,h1,h2,h3,h4,button,input,select,textarea){font-size:1.08em}
+body[data-font-size="xlarge"] :where(p,li,td,th,summary,small,label,h1,h2,h3,h4,button,input,select,textarea){font-size:1.16em}
+body[data-font-size="large"] .panel-title,body[data-font-size="large"] .form-group label,body[data-font-size="large"] .player-tool-section label,body[data-font-size="large"] .player-tool-section summary,body[data-font-size="large"] .account-popover label{font-size:1.05em}
+body[data-font-size="xlarge"] .panel-title,body[data-font-size="xlarge"] .form-group label,body[data-font-size="xlarge"] .player-tool-section label,body[data-font-size="xlarge"] .player-tool-section summary,body[data-font-size="xlarge"] .account-popover label{font-size:1.12em}
+body[data-font-size="large"] .helper-stat,body[data-font-size="large"] .helper-history-title,body[data-font-size="large"] .helper-history-list,body[data-font-size="large"] .player-tool-hint,body[data-font-size="large"] .helper-actions button{font-size:14px}
+body[data-font-size="xlarge"] .helper-stat,body[data-font-size="xlarge"] .helper-history-title,body[data-font-size="xlarge"] .helper-history-list,body[data-font-size="xlarge"] .player-tool-hint,body[data-font-size="xlarge"] .helper-actions button{font-size:15px}
+/* 按鈕密度：保留主要操作的觸控高度 */
+body[data-button-size="compact"] button:not(.settings-lock-toggle):not(.helper-settings-toggle){padding-top:7px;padding-bottom:7px}
+body[data-button-size="compact"] .helper-actions button{min-height:44px}
+body[data-button-size="large"] button:not(.settings-lock-toggle):not(.helper-settings-toggle){padding:13px 17px;min-height:46px}
+body[data-button-size="large"] .helper-actions button{min-height:54px;font-size:14px}
+body[data-button-size="large"] .player-toolbox-toggle,body[data-button-size="large"] .position-float-toggle{min-height:52px;padding:14px 20px}
+/* 工具入口位置：自動模式在手機底部、桌面右下；手動模式可覆寫 */
+body[data-toolbox-position="left"] .player-toolbox{left:20px;right:auto;align-items:flex-start}
+body[data-toolbox-position="left"] .position-widget{left:20px;right:auto;bottom:88px;align-items:flex-start}
+body[data-toolbox-position="right"] .player-toolbox{right:20px;left:auto;align-items:flex-end}
+body[data-toolbox-position="right"] .position-widget{right:20px;left:auto;bottom:88px;align-items:flex-end}
+body[data-toolbox-position="bottom"] .player-toolbox{left:0;right:0;bottom:0;align-items:stretch;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card-bg) 94%,transparent);border-top:1px solid var(--border);backdrop-filter:blur(12px)}
+body[data-toolbox-position="bottom"] .player-toolbox-toggle{width:100%;border-radius:12px}
+body[data-toolbox-position="bottom"] .player-toolbox-panel{width:100%;max-width:760px;max-height:68vh;align-self:center;order:-1}
+body[data-toolbox-position="bottom"] .position-widget{left:12px;right:auto;bottom:82px;align-items:flex-start}
+body[data-toolbox-position="floating"] .player-toolbox{right:22px;bottom:22px;left:auto;align-items:flex-end}
+body[data-toolbox-position="floating"] .player-toolbox-toggle{border-radius:14px;padding:13px 16px}
+body[data-toolbox-position="floating"] .position-widget{right:22px;bottom:88px;left:auto;align-items:flex-end}
+@media(max-width:700px){
+ body[data-auto-layout="on"][data-toolbox-position="auto"] .player-toolbox{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));align-items:stretch;padding:7px;background:color-mix(in srgb,var(--card-bg) 94%,transparent);border:1px solid var(--border);border-radius:15px;backdrop-filter:blur(12px)}
+ body[data-auto-layout="on"][data-toolbox-position="auto"] .player-toolbox-toggle{width:100%;border-radius:10px}
+ body[data-auto-layout="on"][data-toolbox-position="auto"] .player-toolbox-panel{width:100%;max-height:68vh;order:-1}
+ body[data-auto-layout="on"][data-toolbox-position="auto"] .position-widget{left:10px;right:auto;bottom:82px;align-items:flex-start}
+ body[data-auto-layout="on"][data-toolbox-position="auto"] .position-float-box{width:min(340px,calc(100vw - 20px))}
+}
+@media(max-width:520px){body[data-toolbox-position="left"] .player-toolbox,body[data-toolbox-position="right"] .player-toolbox{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));align-items:stretch}body[data-toolbox-position="left"] .player-toolbox-toggle,body[data-toolbox-position="right"] .player-toolbox-toggle{width:100%}}
+@media(max-width:700px){
+  /* 手機工具入口避開 iPhone Home Indicator，並保留清楚的觸控目標 */
+  .player-toolbox{left:8px!important;right:8px!important;bottom:calc(7px + env(safe-area-inset-bottom))!important;align-items:stretch!important;gap:6px}
+  .player-toolbox-toggle{width:100%;min-height:48px;border-radius:12px;font-size:15px;padding:12px 16px}
+  .player-toolbox-panel{box-sizing:border-box;width:100%!important;max-width:none;max-height:calc(100dvh - 150px)!important;padding:14px 13px calc(16px + env(safe-area-inset-bottom));border-radius:16px 16px 12px 12px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .player-toolbox-head{padding:8px 0 12px;font-size:16px}
+  .player-tool-section{padding:13px;margin:8px 0}
+  .player-tool-section summary{min-height:40px;font-size:15px}
+  .player-tool-section label{font-size:14px;line-height:1.45}
+  .player-tool-section input[type=number],.player-tool-section input:not([type]),.player-tool-section select{min-height:44px;font-size:16px;padding:10px}
+  .player-primary,.helper-actions button{min-height:48px;font-size:14px}
+  .helper-actions{grid-template-columns:1fr 1fr;gap:9px}
+  .helper-result{padding:18px 12px}
+  .helper-coordinate{font-size:30px}
+  .helper-history-list{max-height:180px;font-size:14px}
+  .player-tool-grid{grid-template-columns:1fr 1fr;gap:10px}
+  /* AI 選位與計算機各自使用寬版面板，互不壓縮 */
+  .position-widget{left:8px!important;right:auto!important;bottom:calc(70px + env(safe-area-inset-bottom))!important;align-items:flex-start!important;z-index:1110}
+  .position-float-toggle,.calc-toggle-btn{min-height:46px;padding:11px 14px;border-radius:12px;font-size:14px;touch-action:manipulation}
+  .position-float-box{box-sizing:border-box;position:fixed;left:8px;right:8px;bottom:calc(126px + env(safe-area-inset-bottom));width:auto!important;max-width:none;max-height:calc(100dvh - 190px);overflow-y:auto;margin:0;padding:16px;border-radius:16px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;z-index:1111}
+  .position-float-header{font-size:16px}
+  .picker-controls{display:flex;flex-direction:column;gap:10px}
+  .picker-field{width:100%}
+  .position-target-input{box-sizing:border-box;width:100%;min-height:48px;font-size:18px}
+  #randomPositionBtn{width:100%;min-height:50px;font-size:16px}
+  .position-result{padding:16px;font-size:15px}
+  .calc-widget{left:auto;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));align-items:flex-end;z-index:1110}
+  .calc-box{box-sizing:border-box;position:fixed;left:8px;right:8px;bottom:calc(126px + env(safe-area-inset-bottom));width:auto!important;max-width:none;max-height:calc(100dvh - 190px);overflow-y:auto;margin:0;padding:14px;border-radius:16px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;z-index:1111}
+  .calc-keys{gap:8px}
+  .calc-keys button{min-height:52px;font-size:20px;touch-action:manipulation}
+  .calc-display{padding:12px}
+  .calc-val{font-size:clamp(1.7rem,7vw,2.2rem)}
+  .calc-tabs button{min-height:44px;font-size:14px}
+  .calc-history-list{max-height:34dvh}
+}
+@media(max-width:390px){
+  .player-toolbox-panel{padding-left:11px;padding-right:11px}
+  .player-tool-grid{grid-template-columns:1fr}
+  .helper-actions{grid-template-columns:1fr}
+  .calc-keys button{min-height:50px}
+}
+@media(orientation:landscape) and (max-height:500px) and (max-width:950px){
+  .player-toolbox-panel,.position-float-box,.calc-box{max-height:calc(100dvh - 92px)!important}
+  .position-widget,.calc-widget{bottom:8px!important}
+  .position-float-box,.calc-box{bottom:64px!important}
+}
+
+</style>
+
+
+<style id="offline-v29-1-ui">
+#authGate,#authDecisionModal,#superAdminBtn,.account-popover,#accountAdminPage { display:none !important; }
+#authCredit { display:none !important; }
+</style>
 </head>
 <body>
-<h1>阿敏刮刮樂 V29.1</h1>
-<p>系統準備中</p>
+
+
+<style>
+#authGate{position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,#0f172a,#1e3a5f);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+#authCard{width:min(440px,100%);background:#fff;border-radius:18px;padding:26px;box-shadow:0 20px 60px #0005;color:#1f2937}
+#authCard h2{margin:0 0 8px;text-align:center}#authCard .auth-sub{font-size:13px;color:#64748b;text-align:center;margin:0 0 18px}
+#authCard label{display:block;font-weight:600;font-size:13px;margin:10px 0 5px}#authCard input,#authCard select{width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd5e1;border-radius:8px}
+#authCard button{padding:10px 14px;border:0;border-radius:8px;cursor:pointer;font-weight:700;background:#2563eb;color:white;margin:7px 5px 0 0}
+#authCard button.alt{background:#475569}#authCard .auth-actions{display:flex;flex-wrap:wrap;justify-content:center;margin-top:10px}
+#authMsg{min-height:20px;color:#b91c1c;font-size:13px;margin-top:10px;white-space:pre-wrap}#authRegister,#authRecovery{display:none;border-top:1px solid #e2e8f0;margin-top:16px;padding-top:12px}
+#authDecisionModal{display:none;position:fixed;inset:0;z-index:100010;background:rgba(15,23,42,.58);backdrop-filter:blur(2px);align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+#authDecisionModal.open{display:flex}
+#authDecisionCard{position:relative;width:min(460px,100%);background:#fff;color:#1f2937;border-radius:18px;padding:28px 26px 24px;box-shadow:0 24px 70px rgba(0,0,0,.32);text-align:center;animation:authModalIn .18s ease-out}
+@keyframes authModalIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+#authDecisionClose{position:absolute;right:14px;top:10px;background:transparent!important;color:#64748b!important;font-size:26px!important;padding:2px 8px!important;margin:0!important}
+#authDecisionIcon{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;background:#fee2e2;color:#dc2626;font-size:34px;font-weight:800}
+#authDecisionModal[data-kind="unknown"] #authDecisionIcon{background:#dbeafe;color:#2563eb}
+#authDecisionTitle{font-size:25px;margin:0 0 9px;color:#dc2626}
+#authDecisionModal[data-kind="unknown"] #authDecisionTitle{color:#2563eb}
+#authDecisionText{font-size:15px;line-height:1.65;color:#334155;margin:0 0 20px}
+#authDecisionActions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;border-top:1px solid #e2e8f0;padding-top:18px}
+#authDecisionActions button{min-width:130px;padding:11px 17px;border:0;border-radius:9px;font-weight:750;cursor:pointer;background:#2563eb;color:#fff}
+#authDecisionActions button.secondary{background:#e2e8f0;color:#334155}
+@media(max-width:480px){#authDecisionCard{padding:26px 18px 20px}#authDecisionTitle{font-size:22px}}
+#superAdminBtn{position:fixed;left:12px;top:12px;z-index:100002;border-radius:9px;padding:8px 12px;background:#fff;border:1px solid #cbd5e1;box-shadow:0 2px 8px #0002;font-size:18px;cursor:pointer;display:none}
+.account-popover{display:none;position:fixed;z-index:100001;left:12px;top:58px;width:min(420px,calc(100vw - 24px));max-height:calc(100vh - 78px);overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:16px;box-shadow:0 10px 35px #0003;color:#1f2937}
+.account-popover h3{margin:0 0 12px}.account-popover label,.account-admin-page label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+.account-popover input,.account-popover select,.account-admin-page input,.account-admin-page select{width:100%;box-sizing:border-box;padding:9px;border:1px solid #cbd5e1;border-radius:7px;background:white;color:#1f2937}
+.account-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}.account-actions button,.account-admin-page button{border:0;border-radius:7px;padding:9px 12px;background:#334155;color:white;cursor:pointer;font-weight:650}.account-actions button.primary,.account-admin-page button.primary{background:#2563eb}.account-actions button.danger,.account-admin-page button.danger{background:#b91c1c}.account-hint{font-size:12px;color:#64748b;margin-top:8px;line-height:1.5}.account-status{font-size:13px;min-height:18px;margin-top:8px;color:#b91c1c;white-space:pre-wrap}.account-status.ok{color:#15803d}
+#accountAdminPage{display:none;position:fixed;inset:0;z-index:100000;background:#f1f5f9;color:#1f2937;overflow:auto;padding:24px;box-sizing:border-box}
+.account-admin-shell{max-width:1100px;margin:0 auto;background:#fff;border:1px solid #cbd5e1;border-radius:16px;padding:22px;box-shadow:0 12px 35px #0001}
+.account-admin-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #e2e8f0;padding-bottom:14px;margin-bottom:18px}
+.account-admin-grid{display:grid;grid-template-columns:minmax(260px,0.9fr) minmax(300px,1.1fr);gap:20px}.account-list-card,.account-editor-card{border:1px solid #e2e8f0;border-radius:12px;padding:14px;min-width:0}
+.account-admin-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid #e2e8f0}.account-admin-row:last-child{border-bottom:0}.account-admin-row strong{display:block;overflow-wrap:anywhere}.account-admin-row small{display:block;color:#64748b;margin-top:4px;overflow-wrap:anywhere}.account-admin-row button{padding:6px 9px;flex:none}
+.account-admin-page .readonly{background:#f8fafc;color:#64748b}.account-admin-note{font-size:12px;color:#64748b;line-height:1.5;margin-top:10px}
+@media(max-width:700px){#accountAdminPage{padding:10px}.account-admin-shell{padding:14px}.account-admin-grid{grid-template-columns:1fr}.account-popover{max-height:calc(100vh - 75px)}}
+
+.pw-wrap{display:flex;align-items:stretch;gap:6px}.pw-wrap input{flex:1;min-width:0}.pw-eye{flex:0 0 44px;padding:7px;border:1px solid #cbdcf0!important;background:#fff!important;color:#1d4ed8!important;border-radius:9px!important}
+/* v25 清爽白藍介面 */
+:root{--bg-color:#eef4fb;--card-bg:#fff;--primary:#2563eb;--primary-hover:#1d4ed8;--accent:#2563eb;--accent-hover:#1d4ed8;--text-main:#172b4d;--text-muted:#64748b;--border:#dbe6f2}
+body{background:linear-gradient(180deg,#f7fbff 0%,#edf4fb 100%);color:#1e293b}
+.container>header{background:linear-gradient(120deg,#e7f1ff,#fff);border:1px solid #d8e7f8;border-radius:20px;padding:22px 26px;margin-bottom:18px;box-shadow:0 8px 24px #1d4ed410}
+.panel,.status-bar,.board-wrapper{border:1px solid #dce7f3;border-radius:16px;box-shadow:0 5px 18px #1e3a5f0b}
+button{transition:transform .14s ease,box-shadow .14s ease,background .14s ease}button:hover{filter:brightness(1.04);box-shadow:0 4px 12px #1e40af20}button:active{transform:translateY(1px)}
+#authGate{background:radial-gradient(circle at 15% 15%,#dbeafe 0,transparent 38%),linear-gradient(135deg,#eff6ff,#dbeafe 55%,#f8fbff)}
+#authCard{border:1px solid #d8e7f8;border-radius:22px;box-shadow:0 24px 70px #1e40af24;padding:32px}
+#authCard h2{color:#1e40af;font-size:25px}#authCard input,#authCard select{border-color:#cbdcf0;background:#fafdff}#authCard input:focus,#authCard select:focus{outline:3px solid #bfdbfe;border-color:#3b82f6}
+#authCard button{border-radius:10px;background:linear-gradient(135deg,#3b82f6,#1d4ed8)}#authCard button.alt{background:#e2eaf5;color:#29415f}
+#authCredit{position:fixed;right:22px;bottom:14px;color:#365477;font-size:12px;font-weight:650;letter-spacing:.2px}
+#superAdminBtn{border-color:#cfe0f3;color:#1d4ed8;border-radius:12px}
+.account-popover,.account-admin-shell{border-color:#d7e5f4;box-shadow:0 16px 45px #1e3a5f20}
+#accountAdminPage{background:linear-gradient(145deg,#edf5ff,#f8fbff)}
+.hole.style-blue.unscratched{background:linear-gradient(145deg,#dbeafe,#60a5fa);box-shadow:inset 0 2px 5px #fff9,0 2px 6px #1e40af35}
+.hole.style-gold.unscratched{background:linear-gradient(145deg,#fff7d6,#d6a84b);box-shadow:inset 0 2px 5px #fff9,0 2px 7px #92702c55}
+.hole.style-color.unscratched{background:linear-gradient(145deg,#c4b5fd,#60a5fa 50%,#f9a8d4);box-shadow:inset 0 2px 5px #fff9,0 2px 7px #47556935}
+.hole.style-rose.unscratched{background:linear-gradient(145deg,#ffe4e6,#fb7185);box-shadow:inset 0 2px 5px #fff9,0 2px 7px #9f123955}
+.hole.style-forest.unscratched{background:linear-gradient(145deg,#d1fae5,#34d399);box-shadow:inset 0 2px 5px #fff9,0 2px 7px #065f4655}
+.hole.style-midnight.unscratched{background:linear-gradient(145deg,#334155,#0f172a);box-shadow:inset 0 2px 5px #ffffff35,0 2px 7px #02061788}
+.hole.style-lavender.unscratched{background:linear-gradient(145deg,#ede9fe,#a78bfa);box-shadow:inset 0 2px 5px #fff9,0 2px 7px #5b21b655}
+</style>
+<script>
+(()=>{
+  'use strict';
+  const APP_ID='amin-offline-local';
+  const AUTH_KEY='aminScratchOfflineAuthV1';
+  const LEGACY_ACCOUNTS_KEY='scratchPlatformAccountsV1';
+  document.body.dataset.loggedUser='本機玩家';
+  document.body.dataset.loggedAccountId=APP_ID;
+  document.body.dataset.superAdminAccountId=APP_ID;
+
+  const readConfig=()=>{try{return JSON.parse(localStorage.getItem(AUTH_KEY)||'null')}catch(_){return null}};
+  const toHex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+  const fallbackDigest=(salt,password)=>{
+    const input=salt+'\u0000'+password;
+    let a=0x811c9dc5,b=0x9e3779b9;
+    for(let round=0;round<4;round++)for(let i=0;i<input.length;i++){
+      const c=input.charCodeAt(i)+round*131;
+      a=Math.imul(a^c,0x01000193)>>>0;
+      b=Math.imul(b^(c+a),0x85ebca6b)>>>0;
+    }
+    return [a,b,(a^b)>>>0,Math.imul(a+b,0xc2b2ae35)>>>0].map(x=>x.toString(16).padStart(8,'0')).join('');
+  };
+  const digest=async(salt,password,algorithm)=>{
+    const useSha=algorithm!=='LOCAL-FALLBACK' && !!globalThis.crypto?.subtle;
+    if(useSha){const bytes=new TextEncoder().encode(salt+'\u0000'+password);return toHex(await crypto.subtle.digest('SHA-256',bytes));}
+    return fallbackDigest(salt,password);
+  };
+  const savePassword=async password=>{
+    const salt=globalThis.crypto?.getRandomValues?toHex(crypto.getRandomValues(new Uint8Array(16))):Math.random().toString(36).slice(2)+Date.now().toString(36);
+    const algorithm=globalThis.crypto?.subtle?'SHA-256':'LOCAL-FALLBACK';
+    const hash=await digest(salt,password,algorithm);
+    localStorage.setItem(AUTH_KEY,JSON.stringify({version:1,algorithm,salt,hash,updatedAt:new Date().toISOString()}));
+  };
+  const legacyPassword=()=>{
+    try{
+      const rows=JSON.parse(localStorage.getItem(LEGACY_ACCOUNTS_KEY)||'[]');
+      if(!Array.isArray(rows))return '';
+      const primary=rows.find(a=>a?.isPrimaryAdmin===true)||rows.find(a=>a?.role==='superadmin');
+      return typeof primary?.boardAdminPassword==='string'?primary.boardAdminPassword:'';
+    }catch(_){return '';}
+  };
+  const verify=async(message='請輸入管理員密碼：')=>{
+    let cfg=readConfig();
+    if(!cfg?.salt||!cfg?.hash){
+      const old=legacyPassword();
+      if(old){await savePassword(old);cfg=readConfig();}
+      else{
+        const first=prompt('首次使用請設定離線管理密碼（建議至少 8 個字元）：');
+        if(first===null)return false;
+        if(first.length<4){alert('管理密碼至少需要 4 個字元。');return false;}
+        const again=prompt('請再次輸入管理密碼確認：');
+        if(again===null)return false;
+        if(first!==again){alert('兩次輸入不一致，尚未設定管理密碼。');return false;}
+        await savePassword(first);
+        alert('離線管理密碼已設定完成。請妥善保管；忘記密碼時可清除本機網站資料，但這也會清除未備份的刮板資料。');
+        return true;
+      }
+    }
+    const entered=prompt(message);
+    if(entered===null)return false;
+    const candidate=await digest(cfg.salt,entered,cfg.algorithm);
+    if(candidate!==cfg.hash){alert('管理密碼錯誤，操作已取消。');return false;}
+    return true;
+  };
+  const changePassword=async(next)=>savePassword(next);
+  window.AminOfflineAuth={verify,changePassword,hasPassword:()=>!!readConfig()?.hash};
+})();
+</script>
+<div class="container">
+  <header>
+    <h1>🎯 阿敏刮刮樂 V30</h1>
+    <p>純離線刮刮樂平台・玩家模式・管理密碼解鎖・多盤面與備份管理</p>
+  </header>
+
+  <div class="panel">
+    <div class="panel-title settings-panel-title is-collapsed" id="settingsPanelTitle">
+      <span>⚙️ 盤面、選號工具與獎項設定</span>
+      <button class="btn-outline settings-lock-toggle" id="toggleSettingsBtn"
+        title="需輸入管理員密碼才能展開設定" aria-label="展開管理員設定（需密碼）">🔒</button>
+    </div>
+
+    <div id="settingsBody" style="display:none;">
+      <div class="controls-grid">
+        <div class="form-group">
+          <label for="totalHoles">1. 總洞數設定（1 ～ 1000 洞）</label>
+          <input type="number" id="totalHoles" min="1" max="1000" value="300" />
+          <div class="helper-hint" id="totalHint">修改總洞數後，請按右側「套用並重新洗牌」</div>
+        </div>
+        <div class="form-group">
+          <label>2. 自訂排列（行數 × 列數，雙向自動校正）</label>
+          <div class="dimension-box">
+            <input type="number" id="rowsInput" min="1" max="1000" value="12" title="行數（橫排數量）" />
+            <span>行 ×</span>
+            <input type="number" id="colsInput" min="1" max="1000" value="25" title="列數（直行數量）" />
+            <span>列</span>
+          </div>
+          <div class="helper-hint" id="dimensionHint">調整行或列會自動校正另一方，不打亂現有位置</div>
+        </div>
+        <div class="form-group">
+          <label for="holeSize">3. 圓形尺寸縮放模式</label>
+          <select id="holeSize">
+            <option value="auto" selected>✨ 依洞數與螢幕寬度自動最佳化（推薦）</option>
+            <option value="28">超精巧 (28px - 適合 400~500 洞)</option>
+            <option value="36">精巧 (36px - 適合 250~400 洞)</option>
+            <option value="46">適中 (46px - 適合 100~250 洞)</option>
+            <option value="56">標準 (56px - 適合 100 洞以內)</option>
+            <option value="68">放大 (68px - 適合 60 洞以內)</option>
+          </select>
+        </div>
+        <div class="form-group" style="display: flex; flex-direction: column; justify-content: flex-end;">
+          <button class="btn-primary" id="generateBtn" style="width: 100%; height: 39px;">🔄 套用總洞數並重新洗牌</button>
+        </div>
+      </div>
+
+
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>🎰 1～1000 自動選號小工具（管理員設定獎號）</label>
+        <div class="picker-controls">
+          <div class="picker-field">
+            <span>範圍：</span>
+            <input type="number" id="pickMin" min="1" max="1000" value="1" />
+            <span>～</span>
+            <input type="number" id="pickMax" min="1" max="1000" value="300" />
+          </div>
+          <div class="picker-field">
+            <span>抽出數量：</span>
+            <input type="number" id="pickCount" min="1" max="50" value="3" />
+            <span>個</span>
+          </div>
+          <label class="picker-exclude"><input type="checkbox" id="pickExcludeExisting" checked /> 排除已設定的中獎號碼</label>
+          <button class="btn-accent" id="runPickerBtn">🎲 立即隨機選號</button>
+        </div>
+        <div class="picker-field" style="margin-top:10px; flex-wrap:wrap;">
+          <input type="text" id="batchPrizeName" placeholder="統一獎品名稱（如：幸運獎）" value="幸運中獎" />
+          <button class="btn-secondary" id="applyPickedBtn" disabled>⬇️ 全部套用為中獎號碼</button>
+        </div>
+        <div class="picker-result-area" id="pickerResultArea">
+          <span class="picker-placeholder">點擊「立即隨機選號」即可產生不重複號碼。</span>
+        </div>
+        <div class="helper-hint">此工具僅供管理員設定獎號；批次套用會以統一獎品名稱加入獎項清單。</div>
+      </div>
+
+      <div class="form-group">
+        <label>🏆 已設定的中獎號碼與對應獎品（也可手動輸入單筆新增）</label>
+        <div class="prize-input-row">
+          <input type="number" id="winNumInput" min="1" max="1000" placeholder="中獎號碼 (如: 88)" />
+          <input type="text" id="winPrizeInput" placeholder="獎品名稱 (如: 特獎 PS5 / 現金 1000 元)" />
+          <button class="btn-secondary" id="addPrizeBtn">＋ 新增單筆獎項</button>
+          <button class="btn-outline" id="clearPrizesBtn">🗑️ 清空所有獎項</button>
+        </div>
+        <div class="prize-tags" id="prizeTagsContainer"></div>
+      </div>
+      <div class="admin-tools">
+        <button class="btn-outline" id="changeAdminPasswordBtn">🔐 修改管理員密碼</button>
+        <button class="btn-warning" id="revealAllBtn">👀 全部刮開（公布結果）</button>
+        <button class="btn-warning" id="bannerRestoreBtn" style="display:none;">↩️ 回復公布前狀態</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <div class="stats">
+      <div>總洞數：<strong id="statTotal">300</strong></div>
+      <div>已刮開：<strong id="statScratched">0</strong></div>
+      <div>剩餘未刮：<strong id="statRemaining">300</strong></div>
+      <div class="won-summary"><div class="player-prize-heading">🏆 本輪獎項一覽　已開出 <strong id="statWon">0 / 0</strong></div><div class="status-prize-list" id="statusPrizeList" aria-live="polite"></div></div>
+    </div>
+    <div class="status-actions">
+      <button class="btn-restart" id="restartGameBtn">🔄 重新洗牌／開始新一輪</button>
+    </div>
+  </div>
+
+  <div class="preview-banner" id="previewBanner" role="status" aria-live="polite">
+    ⚠️ 目前處於「全部刮開（公布結果）」檢視模式，原本未刮開的格位已暫時展開供觀察。
+  </div>
+
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0;padding:12px 14px;background:#fff;border:1px solid #dbeafe;border-radius:12px"><label for="boardAppearanceSelect" style="font-weight:700;color:#1e40af">🎨 本刮板外觀</label><select id="boardAppearanceSelect" style="padding:8px 12px;border:1px solid #bfdbfe;border-radius:8px"><option value="classic">經典傳統款（白底黑洞）</option><option value="blue">清爽科技款</option><option value="gold">精緻金典款</option><option value="color">繽紛遊戲款</option><option value="rose">櫻花粉彩款</option><option value="forest">森林翡翠款</option><option value="midnight">星夜深藍款</option><option value="lavender">夢幻紫晶款</option></select><span style="font-size:12px;color:#64748b">每個刮板獨立保存；新刮板預設經典傳統款。</span></div>
+  <div class="board-wrapper" id="boardWrapper">
+    <div class="layout-badge" id="layoutInfoBadge">目前矩陣規格：12 行 × 25 列（共 300 洞）</div>
+    <div class="board-scroll-inner">
+      <div class="board-grid" id="boardGrid"></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top: 16px;">
+    <div class="panel-title">
+      <span>📜 刮開順序紀錄</span>
+      <span style="font-size: 0.82rem; font-weight: normal; color: #6b7280;">最新刮開的號碼顯示在最前方</span>
+    </div>
+    <div class="history-list" id="historyList">尚未刮開任何洞口...</div>
+  </div>
+</div>
+
+<div class="toast" id="winToast">
+  <h4 id="toastTitle">🎉 恭喜中獎！</h4>
+  <p id="toastDesc">號碼 88 號獲得：特獎</p>
+</div>
+
+<!-- 玩家可使用的浮動隨機選位工具：只隨機挑選未刮開位置，不讀取獎項答案 -->
+<div class="position-widget">
+  <div class="position-float-box" id="positionFloatBox">
+    <div class="position-float-header">
+      <strong>🎯 AI選位小工具</strong>
+      <button type="button" class="position-float-close" id="positionFloatClose" aria-label="收合隨機選位工具">✕</button>
+    </div>
+    <div class="picker-controls">
+      <div class="picker-field">
+        <label for="positionTargetInput">目標號碼：</label>
+        <input class="position-target-input" type="number" id="positionTargetInput" min="1" max="300" placeholder="例如 88" />
+      </div>
+      <button class="btn-accent" id="randomPositionBtn">幫我選一洞🕳️</button>
+    </div>
+    <div id="positionResultArea" class="position-result" aria-live="polite">
+      <span class="picker-placeholder">輸入目標號碼後，開始隨機選位。</span>
+    </div>
+  </div>
+  <button class="position-float-toggle" id="positionFloatToggle">🎯 AI選位</button>
+</div>
+
+<!-- 可收合計算機小工具 -->
+<div class="calc-widget">
+  <div class="calc-box" id="calcBox">
+    <div class="calc-header">
+      <span>🧮 隨身計算機</span>
+      <button class="calc-close" id="calcCloseBtn" title="收合計算機">✕</button>
+    </div>
+    <div class="calc-tabs">
+      <button class="calc-tab active" id="calcTabKeypad" data-tab="keypad">計算機</button>
+      <button class="calc-tab" id="calcTabHistory" data-tab="history">📜 歷史紀錄</button>
+    </div>
+    <div id="calcKeypadPanel">
+      <div class="calc-display">
+        <div class="calc-expr" id="calcExpr"></div>
+        <div class="calc-val" id="calcVal">0</div>
+      </div>
+      <div class="calc-keys">
+      <button class="fn" data-key="C">C</button>
+      <button class="fn" data-key="BACK">⌫</button>
+      <button class="fn" data-key="%">%</button>
+      <button class="op" data-key="/">÷</button>
+
+      <button data-key="7">7</button>
+      <button data-key="8">8</button>
+      <button data-key="9">9</button>
+      <button class="op" data-key="*">×</button>
+
+      <button data-key="4">4</button>
+      <button data-key="5">5</button>
+      <button data-key="6">6</button>
+      <button class="op" data-key="-">−</button>
+
+      <button data-key="1">1</button>
+      <button data-key="2">2</button>
+      <button data-key="3">3</button>
+      <button class="op" data-key="+">＋</button>
+
+      <button data-key="0">0</button>
+      <button data-key=".">.</button>
+      <button class="eq" data-key="=">＝</button>
+      </div>
+    </div>
+    <div class="calc-history-panel" id="calcHistoryPanel">
+      <div class="calc-history-list" id="calcHistoryList"><div class="calc-history-empty">尚無計算紀錄</div></div>
+      <div class="calc-history-tools"><button class="calc-history-clear" id="clearCalcHistoryBtn">清除紀錄</button></div>
+    </div>
+  </div>
+  <button class="calc-toggle-btn" id="calcToggleBtn">🧮 計算機</button>
+</div>
+
+<!-- 玩家工具箱：不含原本獨立的 AI 選位小工具 -->
+<div class="player-toolbox" id="playerToolbox">
+  <button class="player-toolbox-toggle" id="playerToolboxToggle">🧰 玩家工具箱</button>
+  <div class="player-toolbox-panel" id="playerToolboxPanel">
+    <div class="player-toolbox-head"><strong>🧰 玩家工具箱</strong><button type="button" id="playerToolboxClose">✕</button></div>
+    <details class="player-tool-section"><summary>🎰 玩家選號小工具</summary>
+      <div class="player-tool-grid"><label>號碼範圍 <div class="player-inline"><input id="playerPickMin" type="number" min="1" max="1000" value="1"><span>～</span><input id="playerPickMax" type="number" min="1" max="1000" value="49"></div></label>
+      <label>抽出數量 <input id="playerPickCount" type="number" min="1" max="1000" value="6"></label></div>
+      <label class="player-check"><input id="playerPickUnique" type="checkbox" checked> 不重複號碼</label>
+      <button type="button" id="playerPickRun" class="player-primary">🎲 幫我選號</button><div id="playerPickResult" class="player-tool-result">設定範圍及數量後即可抽號。</div>
+    </details>
+    <details class="player-tool-section"><summary>🎯 隨機選位小幫手</summary>
+      <div id="helperSetup">
+        <label>目標刮板總洞數（1～1000）<input id="helperTotal" type="number" min="1" max="1000" value="300"></label>
+        <div class="player-tool-grid"><label>直排幾洞（行）<input id="helperRows" type="number" min="1" max="1000" value="12"></label><label>橫排幾洞（列）<input id="helperCols" type="number" min="1" max="1000" value="25"></label></div>
+        <label>參考目標號碼（1～總洞數）<input id="helperTarget" type="number" min="1" max="300" value="88"></label>
+        <p class="player-tool-hint" id="helperDimensionHint">排列將自動校正，並確保可容納設定的總洞數。</p>
+        <button type="button" id="helperStart" class="player-primary">確認設定，開始選位</button>
+      </div>
+      <div id="helperPlay" hidden>
+        <div class="helper-toolbar"><div class="helper-stat" id="helperStats"></div><button type="button" class="helper-settings-toggle" id="helperSettingsToggle" aria-label="選位紀錄及排除位置設定" title="選位紀錄及手動排除設定">⚙️</button></div>
+        <div id="helperSettingsPanel" class="helper-settings-panel" hidden>
+          <label>手動新增排除位置（洞位序號）<div class="player-inline"><input id="helperManualExclude" type="number" min="1" placeholder="洞位序號"><button type="button" id="helperAddExclude">加入排除</button></div></label>
+          <div class="helper-history-title">已排除位置（點擊可移除）</div><div id="helperExcludeList" class="helper-exclude-list">尚無排除位置</div>
+          <div class="helper-history-title">本次選位紀錄</div><div id="helperHistoryList" class="helper-history-list">尚無紀錄</div>
+        </div>
+        <div id="helperResult" class="helper-result"></div>
+        <div id="helperActions" class="helper-actions"></div>
+        <button type="button" id="helperResetBtn" class="player-primary" style="background:#64748b;margin-top:12px">↻ 重置工具，重新開始</button>
+      </div>
+      <div id="helperMessage" class="helper-message" hidden></div>
+    </details>
+    <details class="player-tool-section" id="calculatorToolSection"><summary>🧮 隨身計算機</summary><div id="calcToolMount"></div></details>
+  </div>
+</div>
+
+<script>
+  let totalHoles = 300;
+  let currentRows = 12;
+  let currentCols = 25;
+  let prizes = {
+    8: "頭獎：神秘大禮包",
+    88: "二獎：現金 500 元",
+    168: "三獎：精緻公仔"
+  };
+  let prizeColors = { 8: "#f59e0b", 88: "#38bdf8", 168: "#c084fc" };
+  let boardNumbers = [];
+  let scratchedSet = new Set(); // 真實已刮開的號碼集合
+  let isRevealPreview = false;  // 是否處於「全部刮開（公布結果）」檢視狀態
+  let history = [];
+  let lastPickedNumbers = [];
+  let toastTimer = null;
+  let pendingScratchIndex = null;
+  let pendingScratchTimer = null;
+
+  const totalHolesInput = document.getElementById("totalHoles");
+  const rowsInput = document.getElementById("rowsInput");
+  const colsInput = document.getElementById("colsInput");
+  const dimensionHint = document.getElementById("dimensionHint");
+  const layoutInfoBadge = document.getElementById("layoutInfoBadge");
+  const holeSizeSelect = document.getElementById("holeSize");
+  const generateBtn = document.getElementById("generateBtn");
+  const boardWrapper = document.getElementById("boardWrapper");
+  const boardGrid = document.getElementById("boardGrid");
+
+  const pickMinInput = document.getElementById("pickMin");
+  const pickMaxInput = document.getElementById("pickMax");
+  const pickCountInput = document.getElementById("pickCount");
+  const pickExcludeExisting = document.getElementById("pickExcludeExisting");
+  const runPickerBtn = document.getElementById("runPickerBtn");
+  const batchPrizeNameInput = document.getElementById("batchPrizeName");
+  const applyPickedBtn = document.getElementById("applyPickedBtn");
+  const pickerResultArea = document.getElementById("pickerResultArea");
+
+  const positionFloatBox = document.getElementById("positionFloatBox");
+  const positionFloatToggle = document.getElementById("positionFloatToggle");
+  const positionFloatClose = document.getElementById("positionFloatClose");
+  const positionTargetInput = document.getElementById("positionTargetInput");
+  const randomPositionBtn = document.getElementById("randomPositionBtn");
+  const positionResultArea = document.getElementById("positionResultArea");
+  let selectedPositionIndex = null;
+  const resetExistingAIWidget = () => { selectedPositionIndex=null; clearPositionHighlight(); positionTargetInput.value=''; positionResultArea.innerHTML='<span class="picker-placeholder">輸入目標號碼後，開始隨機選位。</span>'; positionFloatBox.classList.remove('open'); };
+  document.addEventListener('scratch:user-login',resetExistingAIWidget);
+  document.addEventListener('scratch:user-logout',resetExistingAIWidget);
+  function restorePositionHighlight() {
+    if (selectedPositionIndex === null || isRevealPreview) return;
+    const hole = boardGrid.querySelector(`.hole[data-index="${selectedPositionIndex}"]`);
+    if (!hole) return;
+    const num = Number(hole.dataset.num);
+    if (scratchedSet.has(num)) { selectedPositionIndex = null; return; }
+    hole.classList.add("position-highlight");
+  }
+  positionFloatToggle.addEventListener("click", () => {
+    const opening = !positionFloatBox.classList.contains("open");
+    positionFloatBox.classList.toggle("open");
+    if (opening) {
+      document.getElementById("playerToolboxClose")?.click();
+      document.getElementById("calcBox")?.classList.remove("open");
+      restorePositionHighlight();
+    } else clearPositionHighlight();
+  });
+  positionFloatClose.addEventListener("click", () => {
+    positionFloatBox.classList.remove("open");
+    clearPositionHighlight();
+  });
+
+  const winNumInput = document.getElementById("winNumInput");
+  const winPrizeInput = document.getElementById("winPrizeInput");
+  const addPrizeBtn = document.getElementById("addPrizeBtn");
+  const clearPrizesBtn = document.getElementById("clearPrizesBtn");
+  const prizeTagsContainer = document.getElementById("prizeTagsContainer");
+  const revealAllBtn = document.getElementById("revealAllBtn");
+  const restartGameBtn = document.getElementById("restartGameBtn");
+  const previewBanner = document.getElementById("previewBanner");
+  const bannerRestoreBtn = document.getElementById("bannerRestoreBtn");
+  const historyList = document.getElementById("historyList");
+  const toggleSettingsBtn = document.getElementById("toggleSettingsBtn");
+  const settingsBody = document.getElementById("settingsBody");
+
+  const statTotal = document.getElementById("statTotal");
+  const statScratched = document.getElementById("statScratched");
+  const statRemaining = document.getElementById("statRemaining");
+  const statWon = document.getElementById("statWon");
+
+  const winToast = document.getElementById("winToast");
+  const toastTitle = document.getElementById("toastTitle");
+  const toastDesc = document.getElementById("toastDesc");
+
+  function computeHoleMetrics() {
+    const mode = holeSizeSelect.value;
+    if (mode !== "auto") {
+      const sz = parseInt(mode, 10);
+      const gap = sz <= 32 ? 5 : (sz <= 46 ? 7 : 10);
+      return { size: sz, gap };
+    }
+
+    const wrapperWidth = boardWrapper.clientWidth ? (boardWrapper.clientWidth - 36) : (window.innerWidth - 72);
+    const gap = currentCols >= 30 ? 4 : (currentCols >= 20 ? 6 : 8);
+    const rawSize = Math.floor((wrapperWidth - gap * (currentCols - 1)) / currentCols);
+    const size = Math.max(26, Math.min(64, rawSize));
+    return { size, gap };
+  }
+
+  function applyHoleDimensions() {
+    const { size, gap } = computeHoleMetrics();
+    boardGrid.style.gridTemplateColumns = `repeat(${currentCols}, ${size}px)`;
+    boardGrid.style.gap = `${gap}px`;
+
+    const fontSize = size <= 30 ? "0.75rem" : (size <= 38 ? "0.85rem" : (size <= 48 ? "0.95rem" : "1.08rem"));
+    const badgeSize = size <= 34 ? "0.52rem" : "0.62rem";
+
+    document.querySelectorAll(".hole").forEach(h => {
+      h.style.width = `${size}px`;
+      h.style.height = `${size}px`;
+      const numEl = h.querySelector(".num");
+      if (numEl) numEl.style.fontSize = fontSize;
+      const badgeEl = h.querySelector(".badge");
+      if (badgeEl) badgeEl.style.fontSize = badgeSize;
+    });
+
+    layoutInfoBadge.textContent = `目前矩陣規格：${currentRows} 行 × ${currentCols} 列（共 ${totalHoles} 洞 ｜ 單洞直徑 ${size}px）`;
+  }
+
+  function findNearestDivisor(total, target) {
+    if (target < 1) target = 1;
+    if (target > total) target = total;
+    if (total % target === 0) return target;
+
+    for (let offset = 1; offset <= total; offset++) {
+      const lower = target - offset;
+      const upper = target + offset;
+      if (lower >= 1 && total % lower === 0) return lower;
+      if (upper <= total && total % upper === 0) return upper;
+    }
+    return 1;
+  }
+
+  function getDefaultLandscape(n) {
+    let bestRows = 1;
+    let bestCols = n;
+    let bestDiff = Infinity;
+    for (let r = 1; r <= Math.sqrt(n); r++) {
+      if (n % r === 0) {
+        const c = n / r;
+        const diff = Math.abs((c / r) - 2.1);
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          bestRows = r;
+          bestCols = c;
+        }
+      }
+    }
+    return { rows: bestRows, cols: bestCols };
+  }
+
+  rowsInput.addEventListener("change", () => {
+    let inputVal = parseInt(rowsInput.value, 10);
+    if (isNaN(inputVal) || inputVal < 1) inputVal = 1;
+    if (inputVal > totalHoles) inputVal = totalHoles;
+
+    const validRows = findNearestDivisor(totalHoles, inputVal);
+    const validCols = totalHoles / validRows;
+
+    rowsInput.value = validRows;
+    colsInput.value = validCols;
+    currentRows = validRows;
+    currentCols = validCols;
+
+    if (validRows !== inputVal) {
+      dimensionHint.textContent = `已自動修正為最接近的可整除組合：${validRows} 行 × ${validCols} 列（維持 ${totalHoles} 洞）`;
+      dimensionHint.className = "helper-hint warn";
+    } else {
+      dimensionHint.textContent = `已校正為 ${validRows} 行 × ${validCols} 列（維持 ${totalHoles} 洞，位置不變）`;
+      dimensionHint.className = "helper-hint";
+    }
+
+    applyHoleDimensions();
+  });
+
+  colsInput.addEventListener("change", () => {
+    let inputVal = parseInt(colsInput.value, 10);
+    if (isNaN(inputVal) || inputVal < 1) inputVal = 1;
+    if (inputVal > totalHoles) inputVal = totalHoles;
+
+    const validCols = findNearestDivisor(totalHoles, inputVal);
+    const validRows = totalHoles / validCols;
+
+    colsInput.value = validCols;
+    rowsInput.value = validRows;
+    currentRows = validRows;
+    currentCols = validCols;
+
+    if (validCols !== inputVal) {
+      dimensionHint.textContent = `已自動修正為最接近的可整除組合：${validRows} 行 × ${validCols} 列（維持 ${totalHoles} 洞）`;
+      dimensionHint.className = "helper-hint warn";
+    } else {
+      dimensionHint.textContent = `已校正為 ${validRows} 行 × ${validCols} 列（維持 ${totalHoles} 洞，位置不變）`;
+      dimensionHint.className = "helper-hint";
+    }
+
+    applyHoleDimensions();
+  });
+
+  function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+  }
+
+  runPickerBtn.addEventListener("click", () => {
+    let minVal = parseInt(pickMinInput.value, 10);
+    let maxVal = parseInt(pickMaxInput.value, 10);
+    let count = parseInt(pickCountInput.value, 10);
+
+    if (isNaN(minVal) || minVal < 1) minVal = 1;
+    if (minVal > 1000) minVal = 1000;
+    if (isNaN(maxVal) || maxVal < minVal) maxVal = Math.max(minVal, totalHoles);
+    if (maxVal > 1000) maxVal = 1000;
+    if (isNaN(count) || count < 1) count = 1;
+
+    pickMinInput.value = minVal;
+    pickMaxInput.value = maxVal;
+
+    const exclude = pickExcludeExisting.checked;
+    const pool = [];
+    for (let n = minVal; n <= maxVal; n++) {
+      if (exclude && prizes[n]) continue;
+      pool.push(n);
+    }
+
+    if (pool.length === 0) {
+      pickerResultArea.innerHTML = '<span style="color:#dc2626;font-size:0.86rem;font-weight:600;">該範圍內已無可選的剩餘號碼，請擴大範圍或取消排除勾選。</span>';
+      lastPickedNumbers = [];
+      applyPickedBtn.disabled = true;
+      return;
+    }
+
+    const actualCount = Math.min(count, pool.length);
+    shuffleArray(pool);
+    lastPickedNumbers = pool.slice(0, actualCount).sort((a, b) => a - b);
+
+    pickerResultArea.innerHTML = '<span style="font-size:0.86rem;font-weight:600;color:#1e3a8a;">抽出號碼：</span>' +
+      lastPickedNumbers.map(n => `<span class="ball-badge">${n}</span>`).join("");
+    applyPickedBtn.disabled = lastPickedNumbers.length === 0;
+  });
+
+  applyPickedBtn.addEventListener("click", () => {
+    if (lastPickedNumbers.length === 0) return;
+    const prizeLabel = batchPrizeNameInput.value.trim() || "幸運中獎";
+    let added = 0;
+    let skipped = 0;
+
+    lastPickedNumbers.forEach(num => {
+      if (num >= 1 && num <= totalHoles) {
+        prizes[num] = prizeLabel;
+        if (!prizeColors[num]) prizeColors[num] = "#f59e0b";
+        added++;
+      } else {
+        skipped++;
+      }
+    });
+
+    renderPrizeTags();
+    refreshBoardVisuals();
+    applyPickedBtn.disabled = true;
+    lastPickedNumbers = [];
+
+    if (skipped > 0) {
+      alert(`已套用有效號碼！另有 ${skipped} 個號碼超出目前總洞數 (${totalHoles}) 未加入。`);
+    } else {
+      showToast("✅ 已批次加入中獎清單", `共套用 ${added} 個中獎號碼（${prizeLabel}）`);
+    }
+  });
+
+  // 玩家隨機選位：只驗證目標號碼範圍，隨機抽取未刮開的格位；
+  // 不查詢 prizes，也不依目標號碼尋找 boardNumbers 中的實際位置。
+  function clearPositionHighlight() {
+    document.querySelectorAll(".hole.position-highlight").forEach(hole => hole.classList.remove("position-highlight"));
+  }
+
+  randomPositionBtn.addEventListener("click", () => {
+    clearPositionHighlight();
+    const target = Number.parseInt(positionTargetInput.value, 10);
+    if (!Number.isInteger(target) || target < 1 || target > totalHoles) {
+      positionResultArea.innerHTML = `<span style="color:#b91c1c;font-weight:700;">請輸入 1～${totalHoles} 之間的有效目標號碼。</span>`;
+      return;
+    }
+    if (isRevealPreview) {
+      positionResultArea.innerHTML = '<span style="color:#b91c1c;font-weight:700;">目前是公布結果檢視模式，請先回復公布前狀態再使用隨機選位。</span>';
+      return;
+    }
+    if (boardNumbers.length !== totalHoles || currentRows * currentCols !== totalHoles || currentCols < 1) {
+      positionResultArea.innerHTML = '<span style="color:#b91c1c;font-weight:700;">目前盤面規格尚未通過驗證，請先重新套用盤面設定。</span>';
+      return;
+    }
+    if (scratchedSet.has(target)) {
+      positionResultArea.innerHTML = `<span style="font-weight:700;">目標號碼 #${target} 已經刮開，請輸入尚未刮開的目標號碼。</span>`;
+      return;
+    }
+
+    const availableIndexes = [];
+    boardNumbers.forEach((boardNum, index) => {
+      if (!scratchedSet.has(boardNum)) availableIndexes.push(index);
+    });
+
+    if (availableIndexes.length === 0) {
+      positionResultArea.innerHTML = '<span style="font-weight:700;">目前已沒有未刮開的位置。</span>';
+      return;
+    }
+
+    const chosenIndex = availableIndexes[Math.floor(Math.random() * availableIndexes.length)];
+    selectedPositionIndex = chosenIndex;
+    const row = Math.floor(chosenIndex / currentCols) + 1;
+    const col = (chosenIndex % currentCols) + 1;
+    const selectedHole = boardGrid.querySelector(`.hole[data-index="${chosenIndex}"]`);
+    if (selectedHole) {
+      selectedHole.classList.add("position-highlight");
+      selectedHole.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+    }
+    positionResultArea.innerHTML =
+      `<div style="font-size:.82rem;font-weight:700;">目標號碼 #${target} 的隨機猜測</div>` +
+      `<div class="position-result-number">${row} - ${col}</div>` +
+      `<div class="position-result-note">第 ${row} 行、第 ${col} 列｜僅為隨機參考，非實際答案位置</div>`;
+  });
+
+  function renderPrizeTags() {
+    prizeTagsContainer.innerHTML = "";
+    const keys = Object.keys(prizes).map(Number).sort((a, b) => a - b);
+    if (keys.length === 0) {
+      prizeTagsContainer.innerHTML = '<span style="color:#6b7280;font-size:.88rem;">目前尚未設定任何中獎號碼</span>';
+      updateStats();
+      return;
+    }
+    keys.forEach(num => {
+      const isWon = scratchedSet.has(num);
+      const color = prizeColors[num] || "#f59e0b";
+      const tag = document.createElement("div");
+      tag.className = `prize-tag ${isWon ? "won" : ""}`;
+      tag.innerHTML = `<div class="prize-edit-fields">
+        <input type="number" min="1" max="${totalHoles}" value="${num}" aria-label="獎號 ${num}" class="edit-prize-num">
+        <input type="text" value="${String(prizes[num]).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}" aria-label="獎名 ${num}" class="edit-prize-name">
+        <input type="color" value="${color}" aria-label="玩家頁面顯示顏色 ${num}" class="edit-prize-color">
+        <button type="button" class="prize-save-btn">儲存</button>
+        <button type="button" class="prize-delete-btn" title="刪除此獎項">刪除</button>
+      </div>`;
+      tag.title = isWon ? "此獎項已開出；仍可修改顯示名稱與顏色" : "編輯獎號、獎名及玩家頁面顯示顏色";
+      tag.querySelector(".prize-delete-btn").addEventListener("click", () => {
+        if (!confirm(`確定要刪除獎號 ${num}「${prizes[num]}」嗎？\n此操作只會移除獎項設定，不會刪除已刮開紀錄。`)) return;
+        delete prizes[num];
+        delete prizeColors[num];
+        renderPrizeTags();
+        refreshBoardVisuals();
+        renderHistory();
+      });
+      tag.querySelector(".prize-save-btn").addEventListener("click", () => {
+        const newNum = Number.parseInt(tag.querySelector(".edit-prize-num").value, 10);
+        const newName = tag.querySelector(".edit-prize-name").value.trim();
+        const newColor = tag.querySelector(".edit-prize-color").value;
+        if (!Number.isInteger(newNum) || newNum < 1 || newNum > totalHoles) { alert(`獎號請輸入 1 到 ${totalHoles} 之間的整數。`); return; }
+        if (!newName) { alert("獎名不可空白。"); return; }
+        if (newNum !== num && Object.prototype.hasOwnProperty.call(prizes, newNum)) { alert(`獎號 ${newNum} 已經設定，請選擇其他號碼。`); return; }
+        const oldName = prizes[num];
+        delete prizes[num];
+        delete prizeColors[num];
+        prizes[newNum] = newName;
+        prizeColors[newNum] = newColor;
+        renderPrizeTags();
+        refreshBoardVisuals();
+        renderHistory();
+      });
+      prizeTagsContainer.appendChild(tag);
+    });
+    updateStats();
+  }
+
+  window.removePrize = function(num) {
+    delete prizes[num];
+    delete prizeColors[num];
+    renderPrizeTags();
+    refreshBoardVisuals();
+    renderHistory();
+  };
+
+  addPrizeBtn.addEventListener("click", () => {
+    const num = parseInt(winNumInput.value, 10);
+    const name = winPrizeInput.value.trim();
+
+    if (isNaN(num) || num < 1 || num > totalHoles) {
+      alert(`請輸入 1 到 ${totalHoles} 之間的有效號碼！`);
+      return;
+    }
+    if (!name) {
+      alert("請輸入獎品名稱！");
+      return;
+    }
+
+    prizes[num] = name;
+    if (!prizeColors[num]) prizeColors[num] = "#f59e0b";
+    winNumInput.value = "";
+    winPrizeInput.value = "";
+    renderPrizeTags();
+    refreshBoardVisuals();
+  });
+
+  clearPrizesBtn.addEventListener("click", () => {
+    if (Object.keys(prizes).length === 0) return;
+    if (!confirm("確定要清空目前所有設定的中獎號碼嗎？")) return;
+    prizes = {};
+    prizeColors = {};
+    renderPrizeTags();
+    refreshBoardVisuals();
+  });
+
+  function setPreviewUI(active) {
+    if (active) clearPendingScratch();
+    isRevealPreview = active;
+    if (active) { clearPositionHighlight(); selectedPositionIndex = null; }
+    if (active) {
+      revealAllBtn.style.display = "none";
+      bannerRestoreBtn.style.display = "inline-block";
+      previewBanner.classList.add("active");
+    } else {
+      revealAllBtn.style.display = "inline-block";
+      bannerRestoreBtn.style.display = "none";
+      previewBanner.classList.remove("active");
+    }
+  }
+
+  function initBoard(isFirstLoad = false) {
+    clearPendingScratch();
+    clearPositionHighlight();
+    selectedPositionIndex = null;
+    let val = parseInt(totalHolesInput.value, 10);
+    if (isNaN(val) || val < 1) val = 1;
+    if (val > 1000) val = 1000;
+    totalHolesInput.value = val;
+
+    const totalChanged = (val !== totalHoles);
+    totalHoles = val;
+    pickMaxInput.value = totalHoles;
+    positionTargetInput.max = totalHoles;
+    if (Number(positionTargetInput.value) > totalHoles) positionTargetInput.value = "";
+
+    if (isFirstLoad || totalChanged || (currentRows * currentCols !== totalHoles)) {
+      const def = getDefaultLandscape(totalHoles);
+      currentRows = def.rows;
+      currentCols = def.cols;
+      rowsInput.value = currentRows;
+      colsInput.value = currentCols;
+    }
+
+    dimensionHint.textContent = "調整行或列會自動校正另一方，不打亂現有位置";
+    dimensionHint.className = "helper-hint";
+
+    Object.keys(prizes).forEach(k => {
+      if (Number(k) > totalHoles) delete prizes[k];
+    });
+
+    scratchedSet.clear();
+    setPreviewUI(false);
+    history = [];
+    lastPickedNumbers = [];
+    applyPickedBtn.disabled = true;
+    pickerResultArea.innerHTML = '<span class="picker-placeholder">點擊「立即隨機選號」即可產生不重複號碼。</span>';
+    positionResultArea.innerHTML = '<span class="picker-placeholder">輸入目標號碼後，開始隨機選位。</span>';
+    boardNumbers = Array.from({ length: totalHoles }, (_, i) => i + 1);
+    shuffleArray(boardNumbers);
+
+    renderBoard();
+    renderPrizeTags();
+    renderHistory();
+    updateStats();
+  }
+
+  function renderBoard() {
+    clearPositionHighlight();
+    boardGrid.innerHTML = "";
+
+    boardNumbers.forEach((num, idx) => {
+      const hole = document.createElement("div");
+      hole.className = "hole unscratched";
+      const appearance = document.getElementById("boardAppearanceSelect")?.value || boardGrid.dataset.appearance || "classic";
+      if (appearance !== "classic") hole.classList.add("style-" + appearance);
+      hole.dataset.num = num;
+      hole.dataset.index = idx;
+
+      hole.addEventListener("click", () => scratchHole(hole, num));
+      boardGrid.appendChild(hole);
+    });
+
+    applyHoleDimensions();
+  }
+
+  function clearPendingScratch() {
+    if (pendingScratchTimer) clearTimeout(pendingScratchTimer);
+    pendingScratchTimer = null;
+    pendingScratchIndex = null;
+    document.querySelectorAll(".hole.confirm-pending").forEach(hole => hole.classList.remove("confirm-pending"));
+  }
+
+  function scratchHole(holeEl, num) {
+    // 第一次點擊只預選；在短時間內再次點擊同一格才正式刮開。
+    // 點選其他格會改為預選新格，逾時則自動取消，避免誤觸。
+    // 若處於「全部刮開（公布結果）」檢視模式，禁止直接點選以免混淆狀態
+    if (isRevealPreview) {
+      alert("目前處於「公布結果檢視模式」，請先點擊「回復公布前狀態」後再繼續刮開洞口！");
+      return;
+    }
+    if (scratchedSet.has(num)) return;
+
+    const clickedIndex = Number(holeEl.dataset.index);
+    if (pendingScratchIndex !== clickedIndex) {
+      clearPendingScratch();
+      pendingScratchIndex = clickedIndex;
+      holeEl.classList.add("confirm-pending");
+      pendingScratchTimer = setTimeout(clearPendingScratch, 2600);
+      return;
+    }
+    clearPendingScratch();
+    scratchedSet.add(num);
+    if (holeEl.classList.contains("position-highlight")) clearPositionHighlight();
+    if (selectedPositionIndex !== null && Number(holeEl.dataset.index) === selectedPositionIndex) selectedPositionIndex = null;
+    const prizeName = prizes[num];
+
+    holeEl.classList.remove("unscratched");
+    holeEl.classList.add("scratched");
+
+    if (prizeName) {
+      holeEl.classList.add("winner");
+      holeEl.style.setProperty("--prize-bg", prizeColors[num] || "#f59e0b");
+      holeEl.style.background = `linear-gradient(135deg, ${prizeColors[num] || "#f59e0b"}55, ${prizeColors[num] || "#f59e0b"})`;
+      holeEl.style.borderColor = prizeColors[num] || "#b45309";
+      holeEl.style.color = "#1f2937";
+      holeEl.innerHTML = `<span class="num">${num}</span><span class="badge">中獎</span>`;
+      showToast(`🎉 恭喜刮中 ${num} 號！`, `獲得獎品：【${prizeName}】`);
+    } else {
+      holeEl.innerHTML = `<span class="num">${num}</span>`;
+    }
+
+    applyHoleDimensions();
+    history.unshift({ num, prizeName });
+    renderPrizeTags();
+    renderHistory();
+    updateStats();
+  }
+
+  function refreshBoardVisuals() {
+    const holes = document.querySelectorAll(".hole");
+    holes.forEach(holeEl => {
+      const num = parseInt(holeEl.dataset.num, 10);
+      const isRevealed = scratchedSet.has(num) || isRevealPreview;
+
+      if (!isRevealed) {
+        holeEl.className = "hole unscratched";
+        holeEl.style.background = "";
+        holeEl.style.borderColor = "";
+        holeEl.style.color = "";
+        holeEl.innerHTML = "";
+      } else {
+        const prizeName = prizes[num];
+        const isTemp = !scratchedSet.has(num) && isRevealPreview;
+        holeEl.className = `hole scratched ${isTemp ? "preview-temp" : ""} ${prizeName ? "winner" : ""}`;
+        if (prizeName) {
+          const prizeColor = prizeColors[num] || "#f59e0b";
+          holeEl.style.background = `linear-gradient(135deg, ${prizeColor}55, ${prizeColor})`;
+          holeEl.style.borderColor = prizeColor;
+          holeEl.style.color = "#1f2937";
+          holeEl.innerHTML = `<span class="num">${num}</span><span class="badge">中獎</span>`;
+        } else {
+          holeEl.style.background = "";
+          holeEl.style.borderColor = "";
+          holeEl.style.color = "";
+          holeEl.innerHTML = `<span class="num">${num}</span>`;
+        }
+      }
+    });
+    applyHoleDimensions();
+  }
+
+  // 全部刮開（公布結果）：設定區解鎖期間沿用管理員工作階段，不重複要求密碼。
+  revealAllBtn.addEventListener("click", () => {
+    if (!adminUnlocked) return;
+    setPreviewUI(true);
+    refreshBoardVisuals();
+  });
+
+  // 回復公布前狀態
+  function restoreBeforeReveal() {
+    setPreviewUI(false);
+    refreshBoardVisuals();
+  }
+
+  bannerRestoreBtn.addEventListener("click", restoreBeforeReveal);
+
+  function renderStatusPrizeList(prizeKeys = Object.keys(prizes).map(Number).sort((a, b) => a - b)) {
+    const container = document.getElementById("statusPrizeList");
+    if (!container) return;
+    container.innerHTML = "";
+    prizeKeys.forEach(num => {
+      const item = document.createElement("span");
+      const won = scratchedSet.has(num);
+      item.className = `status-prize-item ${won ? "won" : ""}`;
+      item.textContent = `${won ? "✓" : "🏆"} #${num}　${prizes[num]}${won ? "（已開出）" : ""}`;
+      const color = prizeColors[num] || "#f59e0b";
+      item.style.setProperty("--prize-bg", color);
+      item.style.setProperty("--prize-border", color);
+      const hex = color.replace("#", "");
+      const rgb = hex.length === 3 ? hex.split("").map(ch => parseInt(ch + ch, 16)) : [parseInt(hex.slice(0,2),16), parseInt(hex.slice(2,4),16), parseInt(hex.slice(4,6),16)];
+      const luminance = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]);
+      item.style.setProperty("--prize-text", luminance > 160 ? "#172033" : "#ffffff");
+      item.title = won ? `號碼 ${num} 已刮出：${prizes[num]}` : `尚未刮出：號碼 ${num}／${prizes[num]}`;
+      container.appendChild(item);
+    });
+  }
+
+  function updateStats() {
+    const scratchedCount = scratchedSet.size;
+    const remainingCount = totalHoles - scratchedCount;
+    const prizeKeys = Object.keys(prizes).map(Number);
+    const wonCount = prizeKeys.filter(k => scratchedSet.has(k)).length;
+
+    statTotal.textContent = totalHoles;
+    statScratched.textContent = scratchedCount;
+    statRemaining.textContent = remainingCount;
+    statWon.textContent = `${wonCount} / ${prizeKeys.length}`;
+    renderStatusPrizeList(prizeKeys);
+    // 所有已設定獎項都刮出後，才顯示新一輪按鈕；沒有設定獎項時不顯示。
+    restartGameBtn.style.display = prizeKeys.length > 0 && wonCount === prizeKeys.length ? "inline-block" : "none";
+  }
+
+  function renderHistory() {
+    // 每一刮都保留原始刮出號碼與順序；僅依目前獎號設定動態判斷是否中獎。
+    if (history.length === 0) {
+      historyList.innerHTML = '尚未刮開任何洞口...';
+      return;
+    }
+    historyList.innerHTML = history.map((item, index) => {
+      const scratchOrder = history.length - index;
+      const currentPrizeName = prizes[item.num];
+      if (Object.prototype.hasOwnProperty.call(prizes, item.num)) {
+        return `<span class="history-item is-win">第 ${scratchOrder} 刮｜#${item.num} 🎉 ${currentPrizeName}</span>`;
+      }
+      return `<span class="history-item">#${item.num}</span>`;
+    }).join("");
+  }
+
+  function showToast(title, desc) {
+    toastTitle.textContent = title;
+    toastDesc.textContent = desc;
+    winToast.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      winToast.classList.remove("show");
+    }, 4500);
+  }
+
+  // 管理模式採本機離線密碼；頁面重新載入後一律回到鎖定狀態。
+  let adminUnlocked = false; // 設定區展開期間有效；收合時立即鎖定。
+  async function verifyAdminPassword(message = "請輸入管理員密碼：") {
+    if (adminUnlocked) return true;
+    try { return await window.AminOfflineAuth.verify(message); }
+    catch (error) { alert(error?.message || '管理密碼驗證失敗。'); return false; }
+  }
+
+  const settingsPanelTitle = document.getElementById("settingsPanelTitle");
+  toggleSettingsBtn.addEventListener("click", async () => {
+    const isOpen = settingsBody.style.display !== "none";
+    if (isOpen) {
+      settingsBody.style.display = "none";
+      adminUnlocked = false;
+      settingsPanelTitle.classList.add("is-collapsed");
+      toggleSettingsBtn.textContent = "🔒";
+      toggleSettingsBtn.title = "需輸入管理員密碼才能展開設定";
+      toggleSettingsBtn.setAttribute("aria-label", "展開管理員設定（需密碼）");
+      return;
+    }
+    if (!await verifyAdminPassword("請輸入管理員密碼以展開設定：")) return;
+    adminUnlocked = true;
+    settingsBody.style.display = "block";
+    settingsPanelTitle.classList.remove("is-collapsed");
+    toggleSettingsBtn.textContent = "收合設定";
+    toggleSettingsBtn.title = "收合並鎖定管理員設定";
+    toggleSettingsBtn.setAttribute("aria-label", "收合管理員設定");
+  });
+
+  document.getElementById("changeAdminPasswordBtn").addEventListener("click", async () => {
+    if (!await verifyAdminPassword("請先輸入目前管理員密碼：")) return;
+    const next = prompt("請輸入新的四位數管理員密碼：");
+    if (next === null) return;
+    if (!/^\d{4}$/.test(next)) {
+      alert("新密碼必須是四位數字。");
+      return;
+    }
+    const confirmNext = prompt("請再次輸入新密碼確認：");
+    if (confirmNext === null) return;
+    if (next !== confirmNext) {
+      alert("兩次輸入的新密碼不一致，未修改密碼。");
+      return;
+    }
+    try { await window.AminOfflineAuth.changePassword(next); }
+    catch (_) { alert('密碼儲存失敗，未修改密碼。'); return; }
+    alert("離線管理密碼已成功更新。");
+  });
+
+  holeSizeSelect.addEventListener("change", applyHoleDimensions);
+  window.addEventListener("resize", () => {
+    if (holeSizeSelect.value === "auto") {
+      applyHoleDimensions();
+    }
+  });
+
+  generateBtn.addEventListener("click", () => initBoard(false));
+
+  restartGameBtn.addEventListener("click", async () => {
+    // 若管理員已解鎖設定區，直接沿用；否則才要求輸入密碼。
+    if (!adminUnlocked && !await verifyAdminPassword("請輸入管理員密碼以重新洗牌／開始新一輪：")) return;
+    initBoard(false);
+    showToast("🔄 新一輪已開始", "盤面已重新洗牌，原有獎項設定已保留。");
+  });
+
+  // ================= 隨身計算機小工具邏輯 =================
+  const calcToggleBtn = document.getElementById("calcToggleBtn");
+  const calcBox = document.getElementById("calcBox");
+  const calcCloseBtn = document.getElementById("calcCloseBtn");
+  const calcExprEl = document.getElementById("calcExpr");
+  const calcValEl = document.getElementById("calcVal");
+
+  let calcCurrent = "0";
+  let calcPrev = "";
+  let calcOp = null;
+  let calcShouldReset = false;
+  const calcHistory = [];
+  const resetCalculatorForAccount = () => { calcHistory.length=0; calcCurrent='0'; calcPrev=''; calcOp=null; calcShouldReset=false; updateCalcScreen(); renderCalcHistory(); switchCalcTab('keypad'); };
+  document.addEventListener('scratch:user-login',resetCalculatorForAccount);
+  document.addEventListener('scratch:user-logout',resetCalculatorForAccount);
+  const calcHistoryList = document.getElementById("calcHistoryList");
+  const calcKeypadPanel = document.getElementById("calcKeypadPanel");
+  const calcHistoryPanel = document.getElementById("calcHistoryPanel");
+  const calcTabKeypad = document.getElementById("calcTabKeypad");
+  const calcTabHistory = document.getElementById("calcTabHistory");
+
+  function renderCalcHistory() {
+    if (calcHistory.length === 0) {
+      calcHistoryList.innerHTML = '<div class="calc-history-empty">尚無計算紀錄</div>';
+      return;
+    }
+    calcHistoryList.innerHTML = calcHistory.map(item =>
+      `<div class="calc-history-item"><div class="calc-history-expression">${item.expression}</div><div class="calc-history-result">= ${item.result}</div></div>`
+    ).join("");
+  }
+
+  function switchCalcTab(tab) {
+    const showHistory = tab === "history";
+    calcKeypadPanel.style.display = showHistory ? "none" : "block";
+    calcHistoryPanel.classList.toggle("active", showHistory);
+    calcTabKeypad.classList.toggle("active", !showHistory);
+    calcTabHistory.classList.toggle("active", showHistory);
+    if (showHistory) renderCalcHistory();
+  }
+
+  calcTabKeypad.addEventListener("click", () => switchCalcTab("keypad"));
+  calcTabHistory.addEventListener("click", () => switchCalcTab("history"));
+  document.getElementById("clearCalcHistoryBtn").addEventListener("click", () => {
+    if (!calcHistory.length) return;
+    if (!confirm("確定要清除所有計算歷史紀錄嗎？")) return;
+    calcHistory.length = 0;
+    renderCalcHistory();
+  });
+
+  calcToggleBtn.addEventListener("click", () => {
+    const opening = !calcBox.classList.contains("open");
+    calcBox.classList.toggle("open");
+    if (opening) {
+      document.getElementById("playerToolboxClose")?.click();
+      document.getElementById("positionFloatClose")?.click();
+    }
+  });
+
+  calcCloseBtn.addEventListener("click", () => {
+    calcBox.classList.remove("open");
+  });
+
+  function updateCalcScreen() {
+    calcValEl.textContent = calcCurrent;
+    const opSymbol = { "+": "+", "-": "−", "*": "×", "/": "÷" }[calcOp] || "";
+    calcExprEl.textContent = calcPrev !== "" ? `${calcPrev} ${opSymbol}` : "";
+  }
+
+  function calculateResult(saveToHistory = false) {
+    if (calcOp === null || calcPrev === "") return;
+    const a = parseFloat(calcPrev);
+    const b = parseFloat(calcCurrent);
+    const opSymbol = { "+": "+", "-": "−", "*": "×", "/": "÷" }[calcOp] || calcOp;
+    const expression = `${calcPrev} ${opSymbol} ${calcCurrent}`;
+    if (isNaN(a) || isNaN(b)) return;
+
+    let res = 0;
+    if (calcOp === "+") res = a + b;
+    else if (calcOp === "-") res = a - b;
+    else if (calcOp === "*") res = a * b;
+    else if (calcOp === "/") {
+      if (b === 0) {
+        calcCurrent = "錯誤";
+        calcPrev = "";
+        calcOp = null;
+        calcShouldReset = true;
+        updateCalcScreen();
+        return;
+      }
+      res = a / b;
+    }
+
+    // 修正浮點數精度問題 (如 0.1 + 0.2)
+    res = Math.round(res * 1e10) / 1e10;
+    calcCurrent = String(res);
+    if (saveToHistory) {
+      calcHistory.unshift({ expression, result: calcCurrent });
+      if (calcHistory.length > 20) calcHistory.pop();
+      renderCalcHistory();
+    }
+    calcPrev = "";
+    calcOp = null;
+    calcShouldReset = true;
+    updateCalcScreen();
+  }
+
+  document.querySelectorAll(".calc-keys button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.key;
+
+      if (key === "C") {
+        calcCurrent = "0";
+        calcPrev = "";
+        calcOp = null;
+        calcShouldReset = false;
+        updateCalcScreen();
+        return;
+      }
+
+      if (key === "BACK") {
+        if (calcShouldReset || calcCurrent === "錯誤") {
+          calcCurrent = "0";
+          calcShouldReset = false;
+        } else {
+          calcCurrent = calcCurrent.length > 1 ? calcCurrent.slice(0, -1) : "0";
+        }
+        updateCalcScreen();
+        return;
+      }
+
+      if (key === "%") {
+        const val = parseFloat(calcCurrent);
+        if (!isNaN(val)) {
+          calcCurrent = String(Math.round((val / 100) * 1e10) / 1e10);
+          updateCalcScreen();
+        }
+        return;
+      }
+
+      if (["+", "-", "*", "/"].includes(key)) {
+        if (calcOp !== null && !calcShouldReset) {
+          calculateResult();
+        }
+        calcPrev = calcCurrent === "錯誤" ? "0" : calcCurrent;
+        calcOp = key;
+        calcShouldReset = true;
+        updateCalcScreen();
+        return;
+      }
+
+      if (key === "=") {
+        calculateResult(true);
+        return;
+      }
+
+      if (key === ".") {
+        if (calcShouldReset || calcCurrent === "錯誤") {
+          calcCurrent = "0.";
+          calcShouldReset = false;
+        } else if (!calcCurrent.includes(".")) {
+          calcCurrent += ".";
+        }
+        updateCalcScreen();
+        return;
+      }
+
+      // 數字 0-9
+      if (calcShouldReset || calcCurrent === "0" || calcCurrent === "錯誤") {
+        calcCurrent = key;
+        calcShouldReset = false;
+      } else {
+        if (calcCurrent.length < 15) calcCurrent += key;
+      }
+      updateCalcScreen();
+    });
+  });
+
+  // 支援鍵盤操作：僅在計算機展開且焦點不在輸入欄位時攔截按鍵。
+  document.addEventListener('keydown', (event) => {
+    if (!calcBox.classList.contains('open')) return;
+    const target = event.target;
+    if (target && (target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(target.tagName))) return;
+    if (event.key === 'Enter' && target && target.tagName === 'BUTTON') return;
+    const keyMap = {
+      '0':'0','1':'1','2':'2','3':'3','4':'4','5':'5','6':'6','7':'7','8':'8','9':'9',
+      '.':'.', ',':'.', '+':'+', '-':'-', '*':'*', '/':'/', '%':'%',
+      'Enter':'=', '=':'=', 'Backspace':'BACK', 'Delete':'C', 'Escape':'C'
+    };
+    const calcKey = keyMap[event.key];
+    if (!calcKey) return;
+    event.preventDefault();
+    const button = document.querySelector(`.calc-keys button[data-key="${calcKey}"]`);
+    if (button) button.click();
+  });
+
+  initBoard(true);
+</script>
+
+<style>
+  .local-platform-bar{max-width:98vw;margin:0 auto 14px;background:#fff;border:1px solid #dbeafe;border-radius:12px;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+  .local-platform-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .local-platform-row strong{color:#1d4ed8}
+  .local-platform-row select,.local-platform-row input{padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;min-width:130px;max-width:100%}
+  .local-platform-row button{padding:8px 12px;border-radius:8px;border:0;background:#2563eb;color:#fff;font-weight:700;cursor:pointer}
+  .local-platform-row button.secondary{background:#475569}.local-platform-row button.danger{background:#b91c1c}
+  .local-platform-note{font-size:.78rem;color:#64748b;margin-top:7px}
+  @media(max-width:600px){.local-platform-row select{flex:1;min-width:110px}}
+</style>
+<section class="local-platform-bar" aria-label="本機多刮板測試工具">
+  <div class="local-platform-row">
+    <strong>🧪 多刮板＋自訂版面測試版</strong>
+    <label for="localBoardSelect">目前刮板</label>
+    <select id="localBoardSelect" aria-label="選擇刮板"></select>
+    <button id="localBoardNew">＋新增刮板</button>
+    <button id="localBoardRename" class="secondary">重新命名</button>
+    <button id="localBoardDuplicate" class="secondary">複製刮板</button>
+    <button id="localBoardDelete" class="danger">刪除刮板</button>
+    <button id="localBoardExport" class="secondary" type="button">⬇️ 匯出備份</button>
+    <button id="localBoardImport" class="secondary" type="button">⬆️ 匯入備份</button>
+    <input id="localBoardBackupFile" type="file" accept="application/json,.json" hidden>
+  </div>
+  <div class="local-platform-note">純離線模式：刮板資料只保存在這台裝置、這個瀏覽器的本機儲存空間，不會自動同步。備份包含本機刮板資料，不包含管理密碼。管理密碼是一般操作鎖，不是雲端身分驗證；請勿將真正機密放入公開網站。</div>
+</section>
+<script>
+(() => {
+  'use strict';
+  const STORE_KEY = 'aminScratchOfflineV1';
+  const LEGACY_STORE_KEY = 'scratchPlatformLocalDemoV2';
+  const LEGACY_ACCOUNTS_KEY = 'scratchPlatformAccountsV1';
+  const LEGACY_PREFIX = 'scratchPlatformLocalDemoV3:';
+  const APP_ID = 'amin-offline-local';
+  const $ = id => document.getElementById(id);
+  const select = $('localBoardSelect');
+  if (!select) return;
+  let currentAccountId = APP_ID;
+  let data = null;
+  const storeKey = () => STORE_KEY;
+  const emptyStore = () => ({activeId:'board-1', boards:[{id:'board-1',name:'我的第一個刮板',state:null}]});
+  const uid = () => 'b-' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+  const snapshot = () => ({
+    totalHoles, currentRows, currentCols, prizes:{...prizes}, prizeColors:{...prizeColors},
+    boardNumbers:[...boardNumbers], scratched:[...scratchedSet], history:history.map(x=>({...x})),
+    isRevealPreview:false, holeSize:holeSizeSelect.value,
+    pickMin:pickMinInput.value, pickMax:pickMaxInput.value, pickCount:pickCountInput.value,
+    pickExclude:pickExcludeExisting.checked, appearance:document.getElementById('boardAppearanceSelect')?.value||'classic'
+  });
+  const persist = () => {
+    if (!currentAccountId || !data) return;
+    const active = data.boards.find(b=>b.id===data.activeId);
+    if (active) active.state = snapshot();
+    try { localStorage.setItem(storeKey(), JSON.stringify(data)); }
+    catch (e) { console.warn('本機儲存失敗', e); }
+  };
+  const renderSelect = () => {
+    select.innerHTML = '';
+    data.boards.forEach(b => { const o=document.createElement('option'); o.value=b.id; o.textContent=b.name; select.appendChild(o); });
+    select.value=data.activeId;
+  };
+  const restore = state => {
+    if (!state) return;
+    const appearance=state.appearance||'classic';const ap=document.getElementById('boardAppearanceSelect');if(ap)ap.value=appearance;boardGrid.dataset.appearance=appearance;boardGrid.querySelectorAll('.hole').forEach(h=>{h.classList.remove('style-blue','style-gold','style-color','style-rose','style-forest','style-midnight','style-lavender');if(appearance!=='classic')h.classList.add('style-'+appearance)});
+    totalHoles = Math.max(1, Math.min(1000, Number(state.totalHoles)||300));
+    currentRows = Number(state.currentRows)||1; currentCols = Number(state.currentCols)||totalHoles;
+    prizes = state.prizes && typeof state.prizes==='object' ? {...state.prizes} : {};
+    prizeColors = state.prizeColors && typeof state.prizeColors==='object' ? {...state.prizeColors} : {};
+    boardNumbers = Array.isArray(state.boardNumbers) && state.boardNumbers.length===totalHoles ? [...state.boardNumbers] : shuffleArray(Array.from({length:totalHoles},(_,i)=>i+1));
+    scratchedSet = new Set(Array.isArray(state.scratched)?state.scratched:[]);
+    history = Array.isArray(state.history)?state.history.map(x=>({...x})):[];
+    isRevealPreview = false;
+    totalHolesInput.value=totalHoles; rowsInput.value=currentRows; colsInput.value=currentCols;
+    holeSizeSelect.value=state.holeSize||'auto';
+    if (state.pickMin!==undefined) pickMinInput.value=state.pickMin;
+    if (state.pickMax!==undefined) pickMaxInput.value=state.pickMax;
+    if (state.pickCount!==undefined) pickCountInput.value=state.pickCount;
+    if (state.pickExclude!==undefined) pickExcludeExisting.checked=!!state.pickExclude;
+    renderBoard(); refreshBoardVisuals(); renderPrizeTags(); updateStats(); renderHistory();
+    if (typeof renderStatusPrizeList==='function') renderStatusPrizeList();
+    applyHoleDimensions();
+    if (typeof clearPositionHighlight==='function') clearPositionHighlight();
+  };
+  const switchBoard = id => {
+    persist(); data.activeId=id;
+    const board=data.boards.find(b=>b.id===id); if (!board) return;
+    if (board.state) restore(board.state);
+    else { totalHoles=300; currentRows=12; currentCols=25; prizes={}; prizeColors={}; scratchedSet=new Set(); history=[]; boardNumbers=shuffleArray(Array.from({length:totalHoles},(_,i)=>i+1)); restore(snapshot()); }
+    renderSelect(); const ap=document.getElementById('boardAppearanceSelect');if(ap){ap.value=board.state?.appearance||'classic';boardGrid.dataset.appearance=ap.value;} persist();
+  };
+  const scheduleSave = (()=>{let t;return()=>{clearTimeout(t);t=setTimeout(persist,180);};})();
+  const loadAccountBoards = accountId => {
+    if (currentAccountId && data) persist();
+    currentAccountId = APP_ID;
+    let loaded = null;
+    try { loaded = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (_) { loaded = null; }
+    // 一次性遷移舊版最高管理者刮板資料；新版本只使用 aminScratchOfflineV1。
+    if (!loaded || !Array.isArray(loaded.boards) || !loaded.boards.length) {
+      try {
+        const accounts = JSON.parse(localStorage.getItem(LEGACY_ACCOUNTS_KEY) || '[]');
+        const primary = Array.isArray(accounts) ? (accounts.find(a=>a?.isPrimaryAdmin===true) || accounts.find(a=>a?.role==='superadmin')) : null;
+        if (primary?.id) loaded = JSON.parse(localStorage.getItem(LEGACY_PREFIX + encodeURIComponent(primary.id)) || 'null');
+      } catch (_) { loaded = null; }
+      if (!loaded || !Array.isArray(loaded.boards) || !loaded.boards.length) {
+        try { const legacy = JSON.parse(localStorage.getItem(LEGACY_STORE_KEY) || 'null'); if (legacy && Array.isArray(legacy.boards) && legacy.boards.length) loaded = legacy; } catch (_) {}
+      }
+      if (loaded && Array.isArray(loaded.boards) && loaded.boards.length) {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(loaded)); } catch (_) {}
+      }
+    }
+    data = loaded && Array.isArray(loaded.boards) && loaded.boards.length ? loaded : emptyStore();
+    renderSelect();
+    const first = data.boards.find(b=>b.id===data.activeId) || data.boards[0];
+    data.activeId = first.id;
+    if (first && first.state) restore(first.state);
+    else { if(first) first.state=snapshot(); persist(); }
+    data.boards.forEach(b=>{b.customLayouts ||= [];b.workingFixedPositions ||= {};});
+    persist();
+  };
+  document.addEventListener('scratch:user-login', event => loadAccountBoards(event.detail?.accountId));
+  if (document.body.dataset.loggedAccountId) loadAccountBoards(document.body.dataset.loggedAccountId);
+  document.addEventListener('scratch:user-logout', () => { if (currentAccountId) persist(); currentAccountId = null; data = null; });
+  select.addEventListener('change',()=>switchBoard(select.value));
+  const appearanceSelect=document.getElementById('boardAppearanceSelect');if(appearanceSelect)appearanceSelect.addEventListener('change',()=>{boardGrid.querySelectorAll('.hole').forEach(h=>{h.classList.remove('style-blue','style-gold','style-color','style-rose','style-forest','style-midnight','style-lavender');if(appearanceSelect.value!=='classic')h.classList.add('style-'+appearanceSelect.value)});scheduleSave();});
+  $('localBoardNew').addEventListener('click',()=>{
+    persist(); const name=prompt('請輸入新刮板名稱：','新刮板'); if(!name || !name.trim()) return;
+    const b={id:uid(),name:name.trim().slice(0,40),state:null}; data.boards.push(b); data.activeId=b.id;
+    totalHoles=300; currentRows=12; currentCols=25; prizes={}; prizeColors={}; scratchedSet=new Set(); history=[]; boardNumbers=shuffleArray(Array.from({length:totalHoles},(_,i)=>i+1));
+    restore(snapshot()); renderSelect(); persist();
+  });
+  $('localBoardRename').addEventListener('click',()=>{const b=data.boards.find(x=>x.id===data.activeId);if(!b)return;const n=prompt('刮板新名稱：',b.name);if(n&&n.trim()){b.name=n.trim().slice(0,40);renderSelect();persist();}});
+  $('localBoardDuplicate').addEventListener('click',()=>{persist();const b=data.boards.find(x=>x.id===data.activeId);if(!b)return;const copy={id:uid(),name:(b.name+' - 副本').slice(0,40),state:JSON.parse(JSON.stringify(b.state||snapshot()))};data.boards.push(copy);data.activeId=copy.id;renderSelect();restore(copy.state);persist();});
+  $('localBoardDelete').addEventListener('click',()=>{if(data.boards.length<=1){alert('至少要保留一個刮板。');return;}const b=data.boards.find(x=>x.id===data.activeId);if(!b||!confirm('確定刪除「'+b.name+'」及其本機測試紀錄？'))return;data.boards=data.boards.filter(x=>x.id!==b.id);data.activeId=data.boards[0].id;switchBoard(data.activeId);});
+  const backupFile = $('localBoardBackupFile');
+  const downloadBackup = (payload, suffix='backup') => {
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json;charset=utf-8'});
+    const url = URL.createObjectURL(blob); const a = document.createElement('a');
+    const stamp = new Date().toISOString().replace(/[:.]/g,'-');
+    a.href=url; a.download=`amin-scratch-${suffix}-${stamp}.json`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  const makeBackup = () => ({format:'amin-scratch-backup',version:1,exportedAt:new Date().toISOString(),boards:JSON.parse(JSON.stringify(data))});
+  $('localBoardExport').addEventListener('click',()=>{
+    if(!currentAccountId || !data){alert('刮板資料尚未載入，請重新整理頁面後再試。');return;}
+    persist(); downloadBackup(makeBackup(),'backup');
+  });
+  $('localBoardImport').addEventListener('click',()=>{
+    if(!currentAccountId || !data){alert('刮板資料尚未載入，請重新整理頁面後再試。');return;}
+    backupFile.value=''; backupFile.click();
+  });
+  const validateBackup = payload => {
+    if(!payload || typeof payload!=='object' || Array.isArray(payload) || payload.format!=='amin-scratch-backup' || payload.version!==1) return '備份檔格式或版本不正確。';
+    const incoming=payload.boards;
+    if(!incoming || typeof incoming!=='object' || Array.isArray(incoming) || !Array.isArray(incoming.boards) || incoming.boards.length<1 || incoming.boards.length>1000) return '備份內的刮板清單無效。';
+    const ids=new Set();
+    for(const b of incoming.boards){
+      if(!b || typeof b!=='object' || Array.isArray(b) || typeof b.id!=='string' || !b.id.trim() || b.id.length>128 || ids.has(b.id) || typeof b.name!=='string' || !b.name.trim() || b.name.length>80 || !(b.state===null || (typeof b.state==='object' && !Array.isArray(b.state)))) return '備份中含有無效或重複的刮板資料。';
+      if(b.state){const st=b.state;if(st.totalHoles!==undefined && (!Number.isInteger(Number(st.totalHoles)) || Number(st.totalHoles)<1 || Number(st.totalHoles)>1000)) return `刮板「${b.name}」的洞數資料無效。`;if(st.boardNumbers!==undefined && !Array.isArray(st.boardNumbers)) return `刮板「${b.name}」的盤面資料無效。`;if(st.scratched!==undefined && !Array.isArray(st.scratched)) return `刮板「${b.name}」的刮開紀錄無效。`;}
+      ids.add(b.id);
+    }
+    if(typeof incoming.activeId!=='string' || !ids.has(incoming.activeId)) return '備份中找不到目前作用中的刮板。';
+    return '';
+  };
+  backupFile.addEventListener('change',async()=>{
+    const file=backupFile.files?.[0]; if(!file)return;
+    if(!currentAccountId || !data){alert('刮板資料尚未載入，請重新整理頁面後再試。');return;}
+    let payload; try{payload=JSON.parse(await file.text());}catch(_){alert('無法讀取此 JSON 檔，請確認檔案完整且格式正確。');return;}
+    const issue=validateBackup(payload); if(issue){alert(issue);return;}
+    const count=payload.boards.boards.length;
+    if(!confirm(`即將匯入 ${count} 個刮板，並取代這台裝置的全部刮板資料。\n\n系統會先自動下載目前資料備份。\n\n確定繼續？`))return;
+    persist(); downloadBackup(makeBackup(),'before-import');
+    const previousData=JSON.parse(JSON.stringify(data));
+    const importedData=JSON.parse(JSON.stringify(payload.boards));
+    try{localStorage.setItem(storeKey(),JSON.stringify(importedData));data=importedData;}
+    catch(e){data=previousData;alert('寫入本機儲存失敗，已保留目前畫面資料。請確認瀏覽器儲存空間。');return;}
+    renderSelect(); const active=data.boards.find(b=>b.id===data.activeId);
+    if(active?.state)restore(active.state); else {totalHoles=120;currentRows=12;currentCols=10;prizes={};prizeColors={};scratchedSet=new Set();history=[];boardNumbers=shuffleArray(Array.from({length:totalHoles},(_,i)=>i+1));restore(snapshot());}
+    persist(); alert(`匯入完成：已還原 ${count} 個刮板。匯入前的資料也已另存備份。`);
+  });
+  // 監聽原版操作；資料變更後自動保存，不改動原版刮開流程。
+  document.addEventListener('click',scheduleSave,true);
+  document.addEventListener('change',scheduleSave,true);
+  document.addEventListener('input',scheduleSave,true);
+  const watched=['boardGrid','historyList','prizeTagsContainer','statusPrizeList'];
+  watched.forEach(id=>{const el=$(id);if(el){new MutationObserver(scheduleSave).observe(el,{childList:true,subtree:true,characterData:true,attributes:true});}});
+  window.addEventListener('beforeunload',persist);
+  window.addEventListener('storage',()=>{});
+
+  // v17：自訂版面管理。固定位置只儲存管理端指定的號碼；玩家端不會顯示未開號碼對換資訊。
+  const layoutPanel = document.createElement('section');
+  layoutPanel.className = 'local-platform-bar';
+  layoutPanel.id = 'customLayoutPanel';
+  layoutPanel.innerHTML = `
+    <div class="local-platform-row"><strong>🧩 自訂刮板版面管理</strong>
+      <label for="customLayoutSelect">已保存版面</label><select id="customLayoutSelect"><option value="">目前盤面（尚未命名）</option></select>
+      <input id="customLayoutName" type="text" maxlength="40" placeholder="版面名稱" aria-label="版面名稱">
+      <button id="customLayoutSave">保存目前版面</button>
+      <button id="customLayoutApply" class="secondary">套用選取版面</button>
+      <button id="customLayoutDelete" class="danger">刪除版面</button>
+    </div>
+    <div class="local-platform-row" style="margin-top:10px">
+      <label for="customHoleIndex">已刮開的目標數字</label><input id="customHoleIndex" type="number" min="1" max="1000" placeholder="輸入已刮開的數字">
+      <label for="customHoleNumber">替換成指定號碼</label><input id="customHoleNumber" type="number" min="1" max="1000" placeholder="指定號碼">
+      <button id="customAssign">修改已刮開號碼</button>
+      <button id="customShuffle" class="secondary">重新隨機未開號碼</button>
+    </div>
+    <div class="local-platform-note" id="customLayoutStatus">直接輸入目前已刮開的號碼與要替換成的未開號碼。系統會先驗證目標號碼確實已刮開，再交換號碼並保留原洞位的刮開狀態。</div>
+    <div class="local-platform-note" id="customLayoutHistory">尚無版面修改紀錄。</div>`;
+  const platformBar = document.querySelector('.local-platform-bar');
+  const settingsBodyForTools = document.getElementById('settingsBody');
+  if (platformBar && settingsBodyForTools) {
+    const toolsDetails = document.createElement('details');
+    toolsDetails.id = 'advancedBoardTools';
+    toolsDetails.className = 'advanced-board-tools';
+    toolsDetails.innerHTML = '<summary>🧰 多刮板與自訂版面工具（點擊展開）</summary>';
+    settingsBodyForTools.appendChild(toolsDetails);
+    toolsDetails.appendChild(platformBar);
+    toolsDetails.appendChild(layoutPanel);
+  } else if (platformBar) {
+    platformBar.insertAdjacentElement('afterend', layoutPanel);
+  }
+  const style = document.createElement('style');
+  style.textContent = `.advanced-board-tools{margin:18px 0 8px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;padding:10px 12px}.advanced-board-tools>summary{cursor:pointer;font-weight:700;color:#334155;padding:3px 0}.advanced-board-tools[open]>summary{margin-bottom:12px}.advanced-board-tools .local-platform-bar{max-width:100%;margin:0 0 12px;box-shadow:none}.local-platform-bar input[type=text],.local-platform-bar input[type=number]{padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;width:125px;min-width:90px}.local-platform-bar button:disabled{opacity:.45;cursor:not-allowed}#customLayoutHistory{max-height:130px;overflow:auto}#customLayoutHistory .layout-rev{padding:4px 0;border-bottom:1px solid #e2e8f0}`;
+  document.head.appendChild(style);
+
+  const $c = id => document.getElementById(id);
+  const getActiveBoard = () => data?.boards?.find(b => b.id === data.activeId) || null;
+  const ensureLayoutStore = () => { const b=getActiveBoard(); if(b && !Array.isArray(b.customLayouts)) b.customLayouts=[]; return b; };
+  const clone = x => JSON.parse(JSON.stringify(x));
+  const currentFixed = () => { const b=ensureLayoutStore(); return b?.activeCustomLayoutId ? (b.customLayouts.find(x=>x.id===b.activeCustomLayoutId)?.fixedPositions || {}) : (b?.workingFixedPositions || {}); };
+  const recordRevision = (label) => {
+    const b=ensureLayoutStore(); if(!b)return;
+    const item=b.customLayouts.find(x=>x.id===b.activeCustomLayoutId);
+    if(item){ item.fixedPositions=clone(currentFixed()); item.state=snapshot(); item.revisions ||= []; item.revisions.unshift({at:new Date().toISOString(),label,boardNumbers:[...boardNumbers],fixedPositions:clone(item.fixedPositions)}); item.revisions=item.revisions.slice(0,100); }
+    b.workingFixedPositions=clone(currentFixed());
+    persist(); renderLayoutHistory();
+  };
+  const renderLayoutSelect = () => {
+    const b=ensureLayoutStore(); const sel=$c('customLayoutSelect'); if(!b||!sel)return;
+    sel.innerHTML='<option value="">目前盤面（未套用保存版面）</option>';
+    b.customLayouts.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;sel.appendChild(o);});
+    sel.value=b.activeCustomLayoutId||'';
+  };
+  const renderLayoutHistory = () => {
+    const b=ensureLayoutStore(), box=$c('customLayoutHistory'); if(!box)return;
+    const item=b.customLayouts.find(x=>x.id===b.activeCustomLayoutId);
+    const revisions=item?.revisions||[];
+    box.innerHTML=revisions.length?'<b>版面修改紀錄（最近 100 筆）</b>'+revisions.map(r=>`<div class="layout-rev">${new Date(r.at).toLocaleString()}｜${String(r.label).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</div>`).join(''):'尚無版面修改紀錄。';
+  };
+  const validatePermutation = arr => arr.length===totalHoles && new Set(arr).size===totalHoles && arr.every(n=>Number.isInteger(n)&&n>=1&&n<=totalHoles);
+  const redraw = () => { renderBoard(); refreshBoardVisuals(); renderPrizeTags(); updateStats(); renderHistory(); applyHoleDimensions(); clearPositionHighlight(); selectedPositionIndex=null; };
+  const fixedPositions = () => currentFixed();
+  const syncLayoutState = () => { const b=ensureLayoutStore(); const item=b.customLayouts.find(x=>x.id===b.activeCustomLayoutId); if(item){item.state=snapshot();item.fixedPositions=clone(fixedPositions());} else b.workingFixedPositions=clone(fixedPositions()); persist(); };
+
+  // 保存既有盤面為可重複使用的命名版面。
+  $c('customLayoutSave').addEventListener('click',async()=>{
+    if(!await verifyAdminPassword('請輸入管理員密碼以保存自訂版面：'))return;
+    const name=$c('customLayoutName').value.trim(); if(!name){alert('請先輸入版面名稱。');return;}
+    if(!validatePermutation(boardNumbers)){alert('目前盤面號碼不符合唯一性或範圍規則，無法保存。');return;}
+    const b=ensureLayoutStore(), id=uid();
+    const item={id,name:name.slice(0,40),state:snapshot(),fixedPositions:clone(b.workingFixedPositions||{}),revisions:[{at:new Date().toISOString(),label:'建立版面',boardNumbers:[...boardNumbers],fixedPositions:clone(b.workingFixedPositions||{})}]};
+    b.customLayouts.push(item);b.activeCustomLayoutId=id;persist();renderLayoutSelect();renderLayoutHistory();
+    $c('customLayoutStatus').textContent=`已保存版面「${item.name}」。可隨時選取並繼續修改。`;
+  });
+  $c('customLayoutApply').addEventListener('click',async()=>{
+    if(!await verifyAdminPassword('請輸入管理員密碼以套用自訂版面：'))return;
+    const b=ensureLayoutStore(), item=b.customLayouts.find(x=>x.id===$c('customLayoutSelect').value);if(!item){alert('請先選擇已保存的版面。');return;}
+    if(!item.state || item.state.totalHoles<1 || item.state.totalHoles>1000){alert('版面資料無效。');return;}
+    b.activeCustomLayoutId=item.id;restore(item.state);b.workingFixedPositions=clone(item.fixedPositions||{});persist();renderLayoutSelect();renderLayoutHistory();
+    $c('customLayoutStatus').textContent=`已套用「${item.name}」，可繼續編輯指定號碼。`;
+  });
+  $c('customLayoutDelete').addEventListener('click',async()=>{
+    if(!await verifyAdminPassword('請輸入管理員密碼以刪除版面：'))return;
+    const b=ensureLayoutStore(), id=$c('customLayoutSelect').value, item=b.customLayouts.find(x=>x.id===id);if(!item)return;
+    if(!confirm(`確定刪除保存版面「${item.name}」？目前刮板盤面不會被刪除。`))return;
+    b.customLayouts=b.customLayouts.filter(x=>x.id!==id);if(b.activeCustomLayoutId===id)b.activeCustomLayoutId=null;persist();renderLayoutSelect();renderLayoutHistory();
+  });
+  $c('customAssign').addEventListener('click',async()=>{
+    if(!await verifyAdminPassword('請輸入管理員密碼以修改已刮開號碼：'))return;
+    if(isRevealPreview){alert('請先退出全部刮開檢視模式。');return;}
+    const oldNum=Number($c('customHoleIndex').value), newNum=Number($c('customHoleNumber').value);
+    if(!Number.isInteger(oldNum)||oldNum<1||oldNum>totalHoles||!Number.isInteger(newNum)||newNum<1||newNum>totalHoles){alert(`兩個號碼都必須介於 1～${totalHoles}。`);return;}
+    if(!validatePermutation(boardNumbers)){alert('目前盤面資料驗證失敗，請先重新洗牌。');return;}
+    const target=boardNumbers.indexOf(oldNum), other=boardNumbers.indexOf(newNum);
+    if(target<0 || !scratchedSet.has(oldNum)){alert(`#${oldNum} 目前並非已刮開號碼，請輸入一個確實已刮開的號碼。`);return;}
+    if(other<0 || scratchedSet.has(newNum)){alert(`#${newNum} 目前不是未開號碼，請指定一個尚未刮開的號碼。`);return;}
+    if(oldNum===newNum){$c('customLayoutStatus').textContent=`#${oldNum} 已經是目前號碼，不需要修改。`;return;}
+    [boardNumbers[target],boardNumbers[other]]=[boardNumbers[other],boardNumbers[target]];
+    scratchedSet.delete(oldNum); scratchedSet.add(newNum);
+    const historyItem=history.find(x=>Number(x.num)===oldNum);
+    if(historyItem){historyItem.num=newNum;historyItem.prizeName=prizes[newNum]||'';}
+    const b=ensureLayoutStore(); b.workingFixedPositions ||= {};
+    const active=b.customLayouts.find(x=>x.id===b.activeCustomLayoutId);
+    const fixedMap=active ? (active.fixedPositions ||= {}) : b.workingFixedPositions;
+    if (Object.prototype.hasOwnProperty.call(fixedMap, String(other))) fixedMap[other]=oldNum;
+    fixedMap[target]=newNum; b.workingFixedPositions=clone(fixedMap);
+    if(!validatePermutation(boardNumbers)){[boardNumbers[target],boardNumbers[other]]=[boardNumbers[other],boardNumbers[target]];scratchedSet.delete(newNum);scratchedSet.add(oldNum);if(historyItem){historyItem.num=oldNum;historyItem.prizeName=prizes[oldNum]||'';}alert('驗證未通過，已取消本次修改。');return;}
+    redraw();recordRevision(`將已刮開號碼 #${oldNum} 修改為 #${newNum}`);
+    $c('customLayoutStatus').textContent=`已將已刮開號碼 #${oldNum} 修改為 #${newNum}；原洞位維持已刮開，指定號碼原位置維持未開。`;
+  });
+  $c('customShuffle').addEventListener('click',async()=>{
+    if(!await verifyAdminPassword('請輸入管理員密碼以重新隨機未開號碼：'))return;
+    if(isRevealPreview){alert('請先退出全部刮開檢視模式。');return;}
+    const fixed=fixedPositions(), reserved=new Set(Object.values(fixed).map(Number));
+    const lockedIndexes=new Set(Object.keys(fixed).map(Number));
+    boardNumbers.forEach((n,i)=>{if(scratchedSet.has(n))lockedIndexes.add(i);});
+    const freeIndexes=boardNumbers.map((_,i)=>i).filter(i=>!lockedIndexes.has(i));
+    const freeNumbers=boardNumbers.filter((n,i)=>!lockedIndexes.has(i)&&!reserved.has(n));
+    if(freeIndexes.length!==freeNumbers.length){alert('未開號碼資料驗證失敗，為避免破壞既有結果，本次未執行。');return;}
+    shuffleArray(freeNumbers);freeIndexes.forEach((idx,i)=>boardNumbers[idx]=freeNumbers[i]);
+    if(!validatePermutation(boardNumbers)){alert('重新隨機後驗證失敗，請重新載入版面。');return;}
+    redraw();recordRevision('重新隨機分配未開且未指定的號碼');
+    $c('customLayoutStatus').textContent='已重新隨機分配未開、未指定的號碼；已刮開及已指定位置均保持不變。';
+  });
+
+
+  // 原版刮開、獎項、盤面操作發生後同步保存版面狀態與當前版面選擇。
+  const originalPersistObserver = new MutationObserver(()=>{if(!data)return;const b=ensureLayoutStore();if(b){b.workingFixedPositions ||= {};const item=b.customLayouts.find(x=>x.id===b.activeCustomLayoutId);if(item)item.state=snapshot();}});
+  originalPersistObserver.observe(boardGrid,{childList:true,subtree:true,characterData:true,attributes:true});
+  const originalSwitchBoard = switchBoard;
+  select.addEventListener('change',()=>{if(data){renderLayoutSelect();renderLayoutHistory();}});
+})();
+</script>
+
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const panel=$('playerToolboxPanel'), toggle=$('playerToolboxToggle');
+  $('calcToolMount').appendChild($('calcBox'));
+  $('calcBox').classList.remove('open');
+  $('calcToggleBtn').style.display='none';
+  $('calcCloseBtn').addEventListener('click',()=>{$('calcBox').classList.remove('open');$('calculatorToolSection').open=false;});
+  const toolSections=[...panel.querySelectorAll('details.player-tool-section')];
+  toolSections.forEach(section=>{
+    const back=document.createElement('button');back.type='button';back.className='tool-back';back.innerHTML='<span class="back-arrow" aria-hidden="true">←</span><span>返回工具選單</span>';
+    section.insertBefore(back,section.children[1]||null);
+    back.addEventListener('click',()=>{section.open=false;panel.classList.remove('tool-active');});
+    section.addEventListener('toggle',()=>{
+    if(section.open){panel.classList.add('tool-active');toolSections.forEach(other=>{if(other!==section)other.open=false;});
+      if(section.id==='calculatorToolSection')$('calcBox').classList.add('open');
+      else $('calcBox').classList.remove('open');
+    } else if(section.id==='calculatorToolSection') $('calcBox').classList.remove('open');
+    if(!toolSections.some(x=>x.open))panel.classList.remove('tool-active');
+  });
+  });
+  const closeToolSections=()=>{toolSections.forEach(section=>section.open=false);panel.classList.remove('tool-active');$('calcBox').classList.remove('open');};
+  const setToolboxAccess=()=>{const active=!!document.body.dataset.loggedAccountId;$('playerToolbox').style.display=active?'flex':'none';if(!active){panel.classList.remove('open');$('playerToolbox').classList.remove('toolbox-open');closeToolSections();}};
+  setToolboxAccess();
+  document.addEventListener('scratch:user-login',()=>{setToolboxAccess();closeToolSections();$('playerPickResult').textContent='設定範圍及數量後即可抽號。';$('playerPickMin').value=1;$('playerPickMax').value=49;$('playerPickCount').value=6;});
+  document.addEventListener('scratch:user-logout',()=>{setToolboxAccess();closeToolSections();$('playerPickResult').textContent='設定範圍及數量後即可抽號。';});
+  toggle.addEventListener('click',()=>{const opening=!panel.classList.contains('open');panel.classList.toggle('open',opening);$('playerToolbox').classList.toggle('toolbox-open',opening);if(opening){document.getElementById('positionFloatClose')?.click();$('calcBox').classList.remove('open');}else closeToolSections();});
+  $('playerToolboxClose').addEventListener('click',()=>{panel.classList.remove('open');$('playerToolbox').classList.remove('toolbox-open');closeToolSections();});
+  // Player lottery picker: deliberately independent from administrator prize settings.
+  $('playerPickRun').addEventListener('click',()=>{
+    const min=Number($('playerPickMin').value),max=Number($('playerPickMax').value),count=Number($('playerPickCount').value),unique=$('playerPickUnique').checked;
+    if(!Number.isInteger(min)||!Number.isInteger(max)||min<1||max>1000||min>max||!Number.isInteger(count)||count<1||count>1000){$('playerPickResult').textContent='請輸入有效範圍及抽出數量（1～1000）。';return;}
+    const size=max-min+1;if(unique&&count>size){$('playerPickResult').textContent=`此範圍只有 ${size} 個號碼，無法不重複抽出 ${count} 個。`;return;}
+    const pool=Array.from({length:size},(_,i)=>i+min),out=[];
+    for(let i=0;i<count;i++){const idx=Math.floor(Math.random()*pool.length);out.push(pool[idx]);if(unique)pool.splice(idx,1);}
+    out.sort((a,b)=>a-b);
+    $('playerPickResult').innerHTML=out.map(n=>`<span class="player-ball">${n}</span>`).join('');
+  });
+  // Completely independent random-position helper. Coordinates are row-major positions,
+  // not the real board's numbers, prize map, scratched state, or board dimensions.
+  const H={total:300,rows:12,cols:25,target:88,excluded:new Set(),current:null,history:[]};
+  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+  function normalizeDimensions(changed){
+    const total=clamp(Number($('helperTotal').value)||1,1,1000);H.total=total;$('helperTotal').value=total;$('helperTarget').max=total;
+    let rows=clamp(Number($('helperRows').value)||1,1,total),cols=clamp(Number($('helperCols').value)||1,1,total);
+    if(changed==='rows') cols=Math.ceil(total/rows); else if(changed==='cols') rows=Math.ceil(total/cols); else {cols=Math.ceil(total/rows);rows=Math.ceil(total/cols);}
+    rows=clamp(rows,1,total);cols=clamp(cols,1,total);
+    while(rows*cols<total){if(changed==='rows')cols++;else rows++;}
+    H.rows=rows;H.cols=cols;$('helperRows').value=rows;$('helperCols').value=cols;
+    $('helperDimensionHint').textContent=`已校正為 ${rows} 行 × ${cols} 列（容量 ${rows*cols} 格，實際可選 ${total} 洞）；最後一行可能不滿格。`;
+    const target=Number($('helperTarget').value)||1;$('helperTarget').value=clamp(target,1,total);
+  }
+  $('helperTotal').addEventListener('change',()=>normalizeDimensions('total'));
+  $('helperRows').addEventListener('change',()=>normalizeDimensions('rows'));
+  $('helperCols').addEventListener('change',()=>normalizeDimensions('cols'));
+  $('helperTarget').addEventListener('change',()=>{$('helperTarget').value=clamp(Number($('helperTarget').value)||1,1,H.total);});
+  function renderExcluded(){const el=$('helperExcludeList');if(!H.excluded.size){el.textContent='尚無排除位置';}else{el.innerHTML=[...H.excluded].sort((a,b)=>a-b).map(n=>`<button type="button" class="exclude-chip" data-remove="${n}" title="點擊移除此排除位置">${n} ×</button>`).join('');}const hist=$('helperHistoryList');hist.innerHTML=H.history.length?H.history.map((x,i)=>`<div>第 ${i+1} 次：洞位 ${x.position}（${x.result}）</div>`).join(''):'尚無紀錄';}
+  $('helperExcludeList').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;H.excluded.delete(Number(b.dataset.remove));renderExcluded();renderStats();});
+  $('helperSettingsToggle').addEventListener('click',()=>{const box=$('helperSettingsPanel');box.hidden=!box.hidden;$('helperSettingsToggle').setAttribute('aria-expanded',String(!box.hidden));});
+  function renderStats(){$('helperStats').textContent=`總洞數 ${H.total} ｜ 已排除 ${H.excluded.size} ｜ 剩餘可選 ${H.total-H.excluded.size}`;}
+  function choose(){const available=[];for(let n=1;n<=H.total;n++)if(!H.excluded.has(n))available.push(n);if(!available.length){$('helperResult').textContent='所有洞位都已排除，請移除部分排除位置後再選。';H.current=null;renderStats();return;}const pos=available[Math.floor(Math.random()*available.length)];H.current=pos;const row=Math.floor((pos-1)/H.cols)+1,col=((pos-1)%H.cols)+1;$('helperResult').innerHTML=`<div class="helper-result-label">這次幫你選到</div><div class="helper-coordinate">第 ${row} 行・第 ${col} 列</div><div class="helper-result-sub">洞位序號：${pos} ／ 參考目標號碼：${H.target}（不影響隨機選位）</div>`;renderStats();renderActions();}
+  function renderActions(){ $('helperActions').innerHTML='';const actions=[['helperAgain','1. 再選一洞☝️',()=>choose()],['helperScratched','2. 這洞刮開了，再選一洞☝️',()=>{if(H.current!==null){H.excluded.add(H.current);H.history.push({position:H.current,result:'已刮開'});}renderExcluded();renderStats();choose();}],['helperMiss','3. 謝謝。這洞沒中🤮',()=>{if(H.current!==null){H.excluded.add(H.current);H.history.push({position:H.current,result:'沒中'});}H.current=null;$('helperPlay').hidden=true;$('helperMessage').hidden=false;$('helperMessage').innerHTML='<strong>抱歉咩，下一洞就中了啦🤡</strong><button type="button" id="helperMissAgain" class="player-primary">1. 再選一洞☝️</button>';renderExcluded();renderStats();$('helperMissAgain').onclick=()=>{$('helperMessage').hidden=true;$('helperPlay').hidden=false;choose();};}],['helperWin','4. 水啦！刮中了🥳',()=>{H.excluded.clear();H.history=[];H.current=null;$('helperPlay').hidden=true;$('helperMessage').hidden=false;$('helperMessage').innerHTML='<strong>是不是！信我一道就對了🤡</strong><button type="button" id="helperResetAgain" class="player-primary">再幫一次🙏</button>';renderExcluded();renderStats();$('helperResetAgain').onclick=()=>resetHelper();}]];actions.forEach(([id,label,fn])=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.addEventListener('click',fn);$('helperActions').appendChild(b);});}
+  $('helperAddExclude').addEventListener('click',()=>{const n=Number($('helperManualExclude').value);if(!Number.isInteger(n)||n<1||n>H.total){alert(`請輸入 1～${H.total} 的洞位序號。`);return;}if(H.excluded.has(n)){alert(`洞位 ${n} 已在排除名單中，不會重複新增紀錄。`);return;}H.excluded.add(n);H.history.push({position:n,result:'手動排除'});$('helperManualExclude').value='';renderExcluded();renderStats();if(H.current===n){H.current=null;$('helperResult').textContent='目前選中的洞位已加入排除名單，請重新選位。';renderActions();}});
+  function resetHelper(){H.excluded.clear();H.history=[];H.current=null;$('helperTotal').value=300;$('helperRows').value=12;$('helperCols').value=25;$('helperTarget').value=88;normalizeDimensions('total');$('helperMessage').hidden=true;$('helperPlay').hidden=true;$('helperSetup').hidden=false;$('helperResult').textContent='';$('helperManualExclude').value='';$('helperSettingsPanel').hidden=true;$('helperSettingsToggle').setAttribute('aria-expanded','false');renderExcluded();renderStats();}
+  $('helperResetBtn').addEventListener('click',()=>{if(confirm('確定重置隨機選位小幫手？目前排除位置與選位紀錄都會清除。'))resetHelper();});
+  $('helperStart').addEventListener('click',()=>{normalizeDimensions('total');const target=Number($('helperTarget').value);if(!Number.isInteger(target)||target<1||target>H.total){alert(`目標號碼必須介於 1～${H.total}。`);return;}H.target=target;H.excluded.clear();H.history=[];$('helperSetup').hidden=true;$('helperPlay').hidden=false;$('helperMessage').hidden=true;renderExcluded();choose();});
+  // Reset on every successful login and logout, so no previous user's exclusions survive.
+  document.addEventListener('scratch:user-login',resetHelper);
+  document.addEventListener('scratch:user-logout',resetHelper);
+  resetHelper();
+})();
+</script>
 </body>
 </html>
