@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="zh-TW">
 <head>
-<meta charset="UTF-8">
-  <meta name="apple-mobile-web-app-title" content="🧰 阿敏小工具">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#2563eb">
+<meta charset="utf-8"/>
+<meta content="🧰 阿敏小工具" name="apple-mobile-web-app-title"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="#2563eb" name="theme-color"/>
 <title>🧰 阿敏小工具</title>
 <style>
 
@@ -1165,6 +1166,130 @@ body { padding: 16px; }
 @media(max-width:520px){.notebook-transfer-grid{grid-template-columns:1fr}.notebook-toolbar button{flex:1 1 auto}.notebook-tab{max-width:155px}#notebookEditor{min-height:220px}}
 @media(prefers-reduced-motion:reduce){.helper-crow-fly,.helper-fireworks span{animation:none!important;opacity:0!important}}
 
+
+/* 娃娃機記帳本 */
+.claw-ledger{font-size:13px;color:#334155}.claw-ledger button{cursor:pointer}.claw-ledger-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:4px 0 13px}.claw-kpi{background:#eff6ff;border:1px solid #dbeafe;border-radius:10px;padding:10px 7px;text-align:center}.claw-kpi strong{display:block;font-size:19px;color:#1e40af;margin-top:3px}.claw-ledger-machine-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}.claw-machine-tabs{display:flex;gap:6px;overflow:auto;padding:2px 1px 9px}.claw-machine-tab{white-space:nowrap;border:1px solid #cbd5e1;background:#f8fafc;color:#475569;border-radius:9px;padding:8px 11px;font-weight:700}.claw-machine-tab.active{background:#dbeafe;border-color:#60a5fa;color:#1d4ed8}.claw-btn{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700}.claw-btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}.claw-btn.danger{color:#b91c1c;border-color:#fecaca;background:#fff}.claw-machine-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:7px 0 12px}.claw-mini-stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:9px}.claw-record{border:1px solid #dbeafe;border-radius:11px;padding:11px;margin:9px 0;background:#fff}.claw-record-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.claw-record-title{font-weight:800;color:#1e3a8a}.claw-status{font-size:11px;padding:3px 7px;border-radius:99px;background:#fef3c7;color:#92400e;white-space:nowrap}.claw-status.done{background:#dcfce7;color:#166534}.claw-record-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:9px 0}.claw-record-summary div{background:#f8fafc;border-radius:7px;padding:7px}.claw-record-summary b{display:block;font-size:14px;margin-top:2px}.claw-profit{color:#15803d!important}.claw-loss{color:#dc2626!important}.claw-zero{color:#64748b!important}.claw-prize-table{width:100%;border-collapse:collapse;margin:8px 0;font-size:12px}.claw-prize-table th,.claw-prize-table td{padding:6px 4px;border-bottom:1px solid #e2e8f0;text-align:left}.claw-prize-row-actions{display:flex;gap:5px;flex-wrap:wrap}.claw-editor{margin-top:10px;padding:10px;background:#f8fbff;border:1px solid #bfdbfe;border-radius:9px}.claw-editor label{display:block;margin:7px 0 3px;font-weight:650}.claw-editor input{width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:7px}.claw-editor-row{display:grid;grid-template-columns:1fr 1fr;gap:7px}.claw-editor-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.claw-note{font-size:11px;color:#64748b;line-height:1.55;margin:10px 0}.claw-transfer{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.claw-empty{padding:18px 8px;text-align:center;color:#64748b;background:#f8fafc;border-radius:9px}.claw-ledger input[type=number]{min-width:0}@media(max-width:420px){.claw-overview{grid-template-columns:1fr}.claw-ledger-overview{gap:4px}.claw-kpi strong{font-size:16px}.claw-record-summary{grid-template-columns:1fr 1fr}}
+
+
+/* 獨立浮動計算機：不依附任何工具頁面，內容與紀錄常駐 */
+.calc-floating-widget{position:fixed;right:20px;bottom:20px;z-index:13000;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+.calc-float-toggle{pointer-events:auto;width:54px;height:54px;min-width:54px;min-height:54px;border:0;border-radius:50%;background:#1f2937;color:#fbbf24;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px #0004;cursor:pointer}
+.calc-float-toggle:hover{background:#111827;transform:translateY(-1px)}
+.calc-floating-widget .calc-box{pointer-events:auto;position:fixed;right:20px;bottom:86px;left:auto;width:300px;max-width:calc(100vw - 24px);max-height:min(72vh,680px);overflow-y:auto;margin:0;background:#1f2937;box-sizing:border-box;z-index:13001}
+.calc-floating-widget .calc-box.open{display:block}
+.calc-floating-widget #calcCloseBtn{display:inline-flex}
+#playerToolbox{bottom:88px!important}
+@media(max-width:520px){.calc-floating-widget{right:12px;bottom:12px}.calc-float-toggle{width:50px;height:50px;min-width:50px;min-height:50px}.calc-floating-widget .calc-box{left:12px;right:12px;bottom:76px;width:auto;max-width:none;max-height:calc(100dvh - 110px)}#playerToolbox{bottom:76px!important}}
+
+
+/* 版面統一：所有主要工具區塊共用同一個寬度，並在手機上流動縮放 */
+:root { --tool-content-width: 900px; }
+body { padding: 16px; }
+.toolbox-standalone-header,
+#clawLedgerSection,
+#playerToolbox,
+#notebookToolSection,
+#aiScratchToolSection {
+  display: block;
+  width: 100%;
+  max-width: var(--tool-content-width);
+  box-sizing: border-box;
+  margin-left: auto;
+  margin-right: auto;
+}
+#clawLedgerSection,
+#notebookToolSection,
+#aiScratchToolSection { margin-top: 0; margin-bottom: 18px; }
+#playerToolbox { display: block !important; }
+#playerToolboxPanel {
+  width: 100% !important;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#playerToolboxPanel .player-toolbox-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#playerToolboxClose {
+  flex: 0 0 auto;
+  background: #e8f1ff;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+  border-radius: 9px;
+  padding: 7px 12px;
+  font-size: .85rem;
+}
+#playerToolboxPanel.is-collapsed > :not(.player-toolbox-head) { display: none !important; }
+#playerToolboxPanel.is-collapsed .player-toolbox-head { margin-bottom: 0; border-bottom: 0; }
+#playerToolboxPanel.is-collapsed { padding-bottom: 16px; }
+#clawLedgerSection > *,
+#notebookToolSection > *,
+#aiScratchToolSection > * { max-width: 100%; }
+@media (max-width: 600px) {
+  body { padding: 10px; }
+  .toolbox-standalone-header,
+  #clawLedgerSection,
+  #playerToolbox,
+  #notebookToolSection,
+  #aiScratchToolSection { width: 100%; margin-left: auto; margin-right: auto; }
+  .toolbox-standalone-header { padding: 17px 14px; }
+  #playerToolboxPanel { padding: 13px !important; }
+  #playerToolboxPanel .player-toolbox-head { align-items: center; }
+  #playerToolboxClose { padding: 7px 10px; }
+  .claw-ledger, .notebook-app { min-width: 0; width: 100%; }
+  #clawLedgerSection, #notebookToolSection, #aiScratchToolSection { overflow-wrap: anywhere; }
+}
+@media (max-width: 360px) {
+  body { padding: 8px; }
+  #playerToolboxPanel { padding: 10px !important; }
+  .toolbox-standalone-header { padding: 14px 10px; }
+}
+
+/* 玩家工具箱頁籤：沿用一般工具 details summary 的卡片與收合互動 */
+#playerToolbox { display:block !important; width:100%; max-width:var(--tool-content-width); box-sizing:border-box; margin:0 auto 18px; }
+#playerToolboxToggle { display:none !important; }
+#playerToolboxPanel {
+  display:block !important; width:100% !important; max-width:100%; max-height:none !important;
+  box-sizing:border-box; overflow:visible !important; padding:0 !important;
+  background:transparent !important; border:0 !important; border-radius:0 !important; box-shadow:none !important;
+}
+#playerToolboxPanel .player-toolbox-head { display:block; position:static !important; margin:0 0 12px; padding:0; background:transparent; }
+#playerToolboxClose {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  width:100%; box-sizing:border-box; margin:0; padding:15px 13px;
+  background:#fff; color:#1e40af; border:1px solid #dbeafe; border-radius:11px;
+  font-weight:800; font-size:1em; line-height:1.35; font-family:inherit; text-align:left; cursor:pointer;
+}
+#playerToolboxClose::after { content:'＋'; flex:0 0 auto; font-size:18px; font-weight:500; color:#64748b; }
+#playerToolboxPanel:not(.is-collapsed) #playerToolboxClose::after { content:'－'; }
+#playerToolboxPanel.is-collapsed .player-toolbox-head { margin:0; }
+#playerToolboxPanel.is-collapsed > :not(.player-toolbox-head) { display:none !important; }
+#playerToolboxPanel.is-collapsed { padding:0 !important; }
+@media(max-width:600px) {
+  #playerToolbox { width:100%; margin-left:auto; margin-right:auto; }
+  #playerToolboxClose { padding:15px 13px; }
+}
+@media(max-width:360px) { #playerToolboxClose { padding:14px 11px; } }
+
+
+/* 玩家工具箱：外層可收合容器，保留框線並包住選號與選位兩項工具 */
+#playerToolbox { position:static!important; display:block!important; width:100%!important; max-width:var(--tool-content-width,900px)!important; box-sizing:border-box!important; margin:0 auto 18px!important; padding:12px!important; background:#fff!important; border:1px solid #dbeafe!important; border-radius:11px!important; box-shadow:none!important; overflow:hidden; }
+#playerToolbox > summary { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:3px 1px; color:#1e40af; font-weight:800; line-height:1.35; cursor:pointer; list-style:none; }
+#playerToolbox > summary::-webkit-details-marker { display:none; }
+#playerToolbox > summary::after { content:'＋'; flex:0 0 auto; color:#64748b; font-size:18px; font-weight:500; }
+#playerToolbox[open] > summary::after { content:'－'; }
+#playerToolbox[open] > summary { margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid #eaf1fb; }
+#playerToolboxPanel { display:block!important; width:100%!important; max-width:none!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; background:transparent!important; border:0!important; border-radius:0!important; box-shadow:none!important; }
+#playerToolboxPanel .player-tool-section { margin:9px 0; }
+#playerToolboxPanel .player-tool-section:first-child { margin-top:0; }
+#playerToolboxPanel .player-tool-section:last-child { margin-bottom:0; }
+#playerToolboxPanel.tool-active .player-tool-section:not([open]) { display:none; }
+#playerToolboxPanel.tool-active .player-tool-section[open] > summary { display:none; }
+@media(max-width:600px) { #playerToolbox { width:100%!important; margin-left:auto!important; margin-right:auto!important; padding:11px!important; } }
+@media(max-width:360px) { #playerToolbox { padding:9px!important; } }
 </style>
 </head>
 <body>
@@ -1173,150 +1298,143 @@ body { padding: 16px; }
 <p>玩家小工具・資料自動保存在本機瀏覽器</p>
 </header>
 <!-- 玩家工具箱：不含原本獨立的 AI 選位小工具 -->
-<div class="player-toolbox" id="playerToolbox">
-  <button class="player-toolbox-toggle" id="playerToolboxToggle">🧰 玩家工具箱</button>
-  <div class="player-toolbox-panel" id="playerToolboxPanel">
-    <div class="player-toolbox-head"><strong>🧰 玩家工具箱</strong><button type="button" id="playerToolboxClose">✕</button></div>
-    <details class="player-tool-section"><summary>🎰 玩家選號小工具</summary>
-      <div class="player-tool-grid"><label>號碼範圍 <div class="player-inline"><input id="playerPickMin" type="number" min="1" max="1000" value="1"><span>～</span><input id="playerPickMax" type="number" min="1" max="1000" value="49"></div></label>
-      <label>抽出數量 <input id="playerPickCount" type="number" min="1" max="1000" value="6"></label></div>
-      <label class="player-check"><input id="playerPickUnique" type="checkbox" checked> 不重複號碼</label>
-      <button type="button" id="playerPickRun" class="player-primary">🎲 幫我選號</button><div id="playerPickResult" class="player-tool-result">設定範圍及數量後即可抽號。</div>
-    </details>
-    <details class="player-tool-section"><summary>🎯 隨機選位小幫手</summary>
-      <div id="helperStorageStatus" class="player-tool-hint" aria-live="polite">進度會自動保存在這台裝置</div>
-      <div class="helper-toolbar" id="helperSetupLinkToolbar" style="justify-content:flex-end"><button type="button" class="helper-link-toggle" id="helperLinkToggle" aria-label="匯入或分享存檔碼" title="匯入或分享存檔碼">🔗</button></div>
-      <div id="helperLinkPanel" class="helper-settings-panel" hidden>
-        <div class="helper-save-panel" style="border:1px solid #bfdbfe;background:#eff6ff;border-radius:12px;padding:12px;margin-bottom:10px">
-          <strong>📦 匯入接力存檔</strong>
-          <p class="player-tool-hint" style="margin:5px 0 8px">貼上自己或別人分享的存檔碼，即可接續當時的選位進度。</p>
-          <textarea id="helperImportCode" rows="3" placeholder="請貼上 AMINPOS1- 開頭的存檔碼" style="width:100%;box-sizing:border-box;resize:vertical"></textarea>
-          <button type="button" id="helperImportBtn" class="player-primary" style="margin-top:7px">📥 匯入存檔並接續猜位</button>
-        </div>
-        <div class="helper-save-panel" style="border:1px solid #bfdbfe;background:#eff6ff;border-radius:12px;padding:12px">
-          <strong>📤 分享目前進度</strong>
-          <p class="player-tool-hint" style="margin:5px 0 8px">產生存檔碼後傳給其他人，對方匯入即可從同一進度繼續猜。</p>
-          <button type="button" id="helperExportBtn" class="player-primary">產生分享存檔碼</button>
-          <textarea id="helperExportCode" rows="3" readonly placeholder="按上方按鈕產生存檔碼" style="width:100%;box-sizing:border-box;resize:vertical;margin-top:8px"></textarea>
-          <button type="button" id="helperCopyCodeBtn" style="margin-top:7px" disabled>📋 複製存檔碼</button>
-        </div>
-      </div>
-      <div id="helperSetup">
-        <label>目標刮板總洞數（1～1000）<input id="helperTotal" type="number" min="1" max="1000" value="300"></label>
-        <div class="player-tool-grid"><label>直排幾洞（行）<input id="helperRows" type="number" min="1" max="1000" value="12"></label><label>橫排幾洞（列）<input id="helperCols" type="number" min="1" max="1000" value="25"></label></div>
-        <label>參考目標號碼（1～總洞數）<div class="helper-setup-target"><strong id="helperSetupTargetDisplay">88</strong><button type="button" class="helper-target-edit" id="helperSetupTargetEdit" aria-label="修改參考目標號碼" title="修改參考目標號碼">✏️</button></div><input id="helperTarget" type="hidden" value="88"></label>
-        <p class="player-tool-hint" id="helperDimensionHint">排列將自動校正，並確保可容納設定的總洞數。</p>
-        <button type="button" id="helperStart" class="player-primary">確認設定，開始選位</button>
-      </div>
-      <div id="helperPlay" hidden>
-        <div class="helper-toolbar"><div class="helper-stat" id="helperStats"></div><button type="button" class="helper-link-toggle" id="helperLinkTogglePlay" aria-label="匯入或分享存檔碼" title="匯入或分享存檔碼">🔗</button><button type="button" class="helper-settings-toggle" id="helperSettingsToggle" aria-label="選位紀錄及排除位置設定" title="選位紀錄及手動排除設定">⚙️</button><button type="button" class="helper-link-toggle" id="helperResetPlay" aria-label="重置本次選位" title="重置本次選位">↻</button></div>
-        <div id="helperSettingsPanel" class="helper-settings-panel" hidden>
-          <div class="helper-exclude-mode-tabs"><button type="button" id="helperManualModeBtn" class="active" aria-pressed="true">⌨️ 手動輸入</button><button type="button" id="helperBoardModeBtn" aria-pressed="false">🖼️ 模擬刮板</button></div>
-          <div id="helperManualMode">          <div class="helper-history-title">手動新增排除位置（洞位序號／行／列）</div>
-          <div class="helper-exclude-entry">
-            <label>洞位序號<input id="helperManualExclude" type="text" inputmode="numeric" placeholder="例：90 或 90-101"></label>
-            <label>行<input id="helperExcludeRow" type="number" min="1" placeholder="行"></label>
-            <label>列<input id="helperExcludeCol" type="number" min="1" placeholder="列"></label>
-            <button type="button" id="helperAddExclude" class="player-primary">加入排除</button>
-          </div>
-          <div id="helperExcludeCoordinateHint" class="player-tool-hint" aria-live="polite">可輸入單一洞位或連續範圍；也可輸入行、列。</div>
-          <div class="helper-history-title">批次排除（洞位序號／範圍）</div>
-          <textarea id="helperBatchExclude" rows="2" placeholder="例如：90-101, 115, 120-125" style="width:100%;box-sizing:border-box;resize:vertical"></textarea>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" id="helperBatchPreviewBtn" class="player-primary">預覽批次排除</button><button type="button" id="helperBatchClearBtn">清除輸入</button><button type="button" id="helperBatchUndoBtn" disabled>復原上一批</button></div>
-          <div id="helperBatchPreview" class="player-tool-hint" aria-live="polite"></div>
-          <div class="helper-history-title">批次行列排除</div>
-          <textarea id="helperBatchCoordinates" rows="3" placeholder="每行一組行,列，例如：
+<details class="player-tool-section" id="clawLedgerSection"><summary>🧸 娃娃機記帳本</summary>
+<div class="claw-ledger" id="clawLedgerApp">
+<div class="claw-ledger-overview" id="clawLedgerOverview"></div>
+<div class="claw-ledger-machine-head"><strong>機台分頁</strong><button class="claw-btn primary" id="clawAddMachine" type="button">＋ 新增機台</button></div>
+<div aria-label="機台分頁" class="claw-machine-tabs" id="clawMachineTabs" role="tablist"></div>
+<div id="clawMachineContent"></div>
+<p class="claw-note">損益以「結算收入－獎品總成本」計算，尚未結算的版面不列入已實現損益；此數字尚未扣除電費、場租及其他營運費用。</p>
+<div class="claw-transfer"><button class="claw-btn" id="clawExport" type="button">📤 匯出記帳備份</button><button class="claw-btn" id="clawImport" type="button">📥 匯入記帳備份</button><input accept=".json,application/json" hidden="" id="clawImportFile" type="file"/></div>
+</div>
+</details><details class="player-tool-section player-toolbox-container" id="playerToolbox"><summary>🧰 玩家工具箱</summary><div class="player-toolbox-panel" id="playerToolboxPanel">
+
+<details class="player-tool-section"><summary>🎰 選號小工具</summary>
+<div class="player-tool-grid"><label>號碼範圍 <div class="player-inline"><input id="playerPickMin" max="1000" min="1" type="number" value="1"/><span>～</span><input id="playerPickMax" max="1000" min="1" type="number" value="49"/></div></label>
+<label>抽出數量 <input id="playerPickCount" max="1000" min="1" type="number" value="6"/></label></div>
+<label class="player-check"><input checked="" id="playerPickUnique" type="checkbox"/> 不重複號碼</label>
+<button class="player-primary" id="playerPickRun" type="button">🎲 幫我選號</button><div class="player-tool-result" id="playerPickResult">設定範圍及數量後即可抽號。</div>
+</details><details class="player-tool-section"><summary>🎯 選位小幫手</summary>
+<div aria-live="polite" class="player-tool-hint" id="helperStorageStatus">進度會自動保存在這台裝置</div>
+<div class="helper-toolbar" id="helperSetupLinkToolbar" style="justify-content:flex-end"><button aria-label="匯入或分享存檔碼" class="helper-link-toggle" id="helperLinkToggle" title="匯入或分享存檔碼" type="button">🔗</button></div>
+<div class="helper-settings-panel" hidden="" id="helperLinkPanel">
+<div class="helper-save-panel" style="border:1px solid #bfdbfe;background:#eff6ff;border-radius:12px;padding:12px;margin-bottom:10px">
+<strong>📦 匯入接力存檔</strong>
+<p class="player-tool-hint" style="margin:5px 0 8px">貼上自己或別人分享的存檔碼，即可接續當時的選位進度。</p>
+<textarea id="helperImportCode" placeholder="請貼上 AMINPOS1- 開頭的存檔碼" rows="3" style="width:100%;box-sizing:border-box;resize:vertical"></textarea>
+<button class="player-primary" id="helperImportBtn" style="margin-top:7px" type="button">📥 匯入存檔並接續猜位</button>
+</div>
+<div class="helper-save-panel" style="border:1px solid #bfdbfe;background:#eff6ff;border-radius:12px;padding:12px">
+<strong>📤 分享目前進度</strong>
+<p class="player-tool-hint" style="margin:5px 0 8px">產生存檔碼後傳給其他人，對方匯入即可從同一進度繼續猜。</p>
+<button class="player-primary" id="helperExportBtn" type="button">產生分享存檔碼</button>
+<textarea id="helperExportCode" placeholder="按上方按鈕產生存檔碼" readonly="" rows="3" style="width:100%;box-sizing:border-box;resize:vertical;margin-top:8px"></textarea>
+<button disabled="" id="helperCopyCodeBtn" style="margin-top:7px" type="button">📋 複製存檔碼</button>
+</div>
+</div>
+<div id="helperSetup">
+<label>目標刮板總洞數（1～1000）<input id="helperTotal" max="1000" min="1" type="number" value="300"/></label>
+<div class="player-tool-grid"><label>直排幾洞（行）<input id="helperRows" max="1000" min="1" type="number" value="12"/></label><label>橫排幾洞（列）<input id="helperCols" max="1000" min="1" type="number" value="25"/></label></div>
+<label>參考目標號碼（1～總洞數）<div class="helper-setup-target"><strong id="helperSetupTargetDisplay">88</strong><button aria-label="修改參考目標號碼" class="helper-target-edit" id="helperSetupTargetEdit" title="修改參考目標號碼" type="button">✏️</button></div><input id="helperTarget" type="hidden" value="88"/></label>
+<p class="player-tool-hint" id="helperDimensionHint">排列將自動校正，並確保可容納設定的總洞數。</p>
+<button class="player-primary" id="helperStart" type="button">確認設定，開始選位</button>
+</div>
+<div hidden="" id="helperPlay">
+<div class="helper-toolbar"><div class="helper-stat" id="helperStats"></div><button aria-label="匯入或分享存檔碼" class="helper-link-toggle" id="helperLinkTogglePlay" title="匯入或分享存檔碼" type="button">🔗</button><button aria-label="選位紀錄及排除位置設定" class="helper-settings-toggle" id="helperSettingsToggle" title="選位紀錄及手動排除設定" type="button">⚙️</button><button aria-label="重置本次選位" class="helper-link-toggle" id="helperResetPlay" title="重置本次選位" type="button">↻</button></div>
+<div class="helper-settings-panel" hidden="" id="helperSettingsPanel">
+<div class="helper-exclude-mode-tabs"><button aria-pressed="true" class="active" id="helperManualModeBtn" type="button">⌨️ 手動輸入</button><button aria-pressed="false" id="helperBoardModeBtn" type="button">🖼️ 模擬刮板</button></div>
+<div id="helperManualMode"> <div class="helper-history-title">手動新增排除位置（洞位序號／行／列）</div>
+<div class="helper-exclude-entry">
+<label>洞位序號<input id="helperManualExclude" inputmode="numeric" placeholder="例：90 或 90-101" type="text"/></label>
+<label>行<input id="helperExcludeRow" min="1" placeholder="行" type="number"/></label>
+<label>列<input id="helperExcludeCol" min="1" placeholder="列" type="number"/></label>
+<button class="player-primary" id="helperAddExclude" type="button">加入排除</button>
+</div>
+<div aria-live="polite" class="player-tool-hint" id="helperExcludeCoordinateHint">可輸入單一洞位或連續範圍；也可輸入行、列。</div>
+<div class="helper-history-title">批次排除（洞位序號／範圍）</div>
+<textarea id="helperBatchExclude" placeholder="例如：90-101, 115, 120-125" rows="2" style="width:100%;box-sizing:border-box;resize:vertical"></textarea>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="player-primary" id="helperBatchPreviewBtn" type="button">預覽批次排除</button><button id="helperBatchClearBtn" type="button">清除輸入</button><button disabled="" id="helperBatchUndoBtn" type="button">復原上一批</button></div>
+<div aria-live="polite" class="player-tool-hint" id="helperBatchPreview"></div>
+<div class="helper-history-title">批次行列排除</div>
+<textarea id="helperBatchCoordinates" placeholder="每行一組行,列，例如：
 3,5
 3,6
-4,1" style="width:100%;box-sizing:border-box;resize:vertical"></textarea>
-          <button type="button" id="helperCoordinateBatchBtn" class="player-primary" style="margin-top:6px">預覽並新增行列位置</button>
-          <div id="helperCoordinateBatchPreview" class="player-tool-hint" aria-live="polite"></div>
-          </div>
-          <div id="helperBoardMode" hidden>          <div class="helper-history-title">模擬刮板</div>
-          <p class="player-tool-hint">依照目前設定的實際行列排列；點擊洞位即可切換排除狀態。</p>
-          <button type="button" id="helperBoardToggle" class="player-primary" aria-expanded="false">🖼️ 開啟模擬刮板</button>
-          <div id="helperBoardPanel" hidden>
-            <div class="helper-board-tools"><button type="button" id="helperBoardZoomOut" aria-label="縮小">－</button><input id="helperBoardZoom" type="range" min="28" max="76" value="44" aria-label="模擬刮板洞位大小"><button type="button" id="helperBoardZoomIn" aria-label="放大">＋</button><button type="button" id="helperBoardFit">適合畫面</button></div>
-            <div class="helper-board-legend"><span>🔵 未刮開</span><span>灰色：已刮開</span><span>🏆 中獎</span></div>
-            <div id="helperBoardViewport" class="helper-board-viewport"><div id="helperBoardGrid" class="helper-board-grid"></div></div>
-            <div id="helperBoardStats" class="player-tool-hint"></div>
-          </div>
-          </div>
-          <div class="helper-history-title">已排除位置（點擊可移除）</div><div id="helperExcludeList" class="helper-exclude-list">尚無排除位置</div>
-          <div class="helper-history-title">本次選位紀錄</div><div id="helperHistoryList" class="helper-history-list">尚無紀錄</div>
-        </div>
-        <div id="helperResult" class="helper-result"></div>
-        <div id="helperActions" class="helper-actions"></div>
-      </div>
-      <div id="helperMessage" class="helper-message" hidden></div>
-    </details>
-    <details class="player-tool-section" id="calculatorToolSection"><summary>🧮 隨身計算機</summary><div id="calcToolMount"><div class="calc-box" id="calcBox">
-    <div class="calc-header">
-      <span>🧮 隨身計算機</span>
-      <button class="calc-close" id="calcCloseBtn" title="收合計算機">✕</button>
-    </div>
-    <div class="calc-tabs">
-      <button class="calc-tab active" id="calcTabKeypad" data-tab="keypad">計算機</button>
-      <button class="calc-tab" id="calcTabHistory" data-tab="history">📜 歷史紀錄</button>
-    </div>
-    <div id="calcKeypadPanel">
-      <div class="calc-display">
-        <div class="calc-expr" id="calcExpr"></div>
-        <div class="calc-val" id="calcVal">0</div>
-      </div>
-      <div class="calc-keys">
-      <button class="fn" data-key="C">C</button>
-      <button class="fn" data-key="BACK">⌫</button>
-      <button class="fn" data-key="%">%</button>
-      <button class="op" data-key="/">÷</button>
-
-      <button data-key="7">7</button>
-      <button data-key="8">8</button>
-      <button data-key="9">9</button>
-      <button class="op" data-key="*">×</button>
-
-      <button data-key="4">4</button>
-      <button data-key="5">5</button>
-      <button data-key="6">6</button>
-      <button class="op" data-key="-">−</button>
-
-      <button data-key="1">1</button>
-      <button data-key="2">2</button>
-      <button data-key="3">3</button>
-      <button class="op" data-key="+">＋</button>
-
-      <button data-key="0">0</button>
-      <button data-key=".">.</button>
-      <button class="eq" data-key="=">＝</button>
-      </div>
-    </div>
-    <div class="calc-history-panel" id="calcHistoryPanel">
-      <div class="calc-history-list" id="calcHistoryList"><div class="calc-history-empty">尚無計算紀錄</div></div>
-      <div class="calc-history-tools"><button class="calc-history-clear" id="clearCalcHistoryBtn">清除紀錄</button></div>
-    </div>
-  </div>
-  
-</div></div></details>
-    <details class="player-tool-section" id="notebookToolSection"><summary>📝 隨身筆記本</summary>
-      <div class="notebook-app">
-        <div class="notebook-heading"><strong>📝 我的筆記本</strong><span class="notebook-status" id="notebookStatus" aria-live="polite">自動保存</span></div>
-        <div class="notebook-tabs-wrap"><div class="notebook-tabs" id="notebookTabs" role="tablist" aria-label="筆記分頁"></div></div>
-        <div class="notebook-editor-wrap"><div class="notebook-editor-label" id="notebookCurrentLabel">目前分頁內容</div><textarea id="notebookEditor" placeholder="在這裡記錄你的筆記……"></textarea></div>
-        <div class="notebook-toolbar"><button type="button" class="primary" id="notebookAddTab">＋ 新增分頁</button><button type="button" id="notebookRenameTab">✏️ 編輯分頁</button><button type="button" class="danger" id="notebookDeleteTab">🗑️ 刪除分頁</button></div>
-        <details class="notebook-transfer"><summary>📦 TXT 匯入／匯出與完整備份</summary><div class="notebook-transfer-grid">
-          <div><label for="notebookExportScope">TXT 匯出範圍</label><select id="notebookExportScope"><option value="all">全部分頁</option><option value="current">目前分頁</option></select><div class="notebook-transfer-actions"><button type="button" class="primary" id="notebookExportTxt">📤 匯出 TXT</button></div></div>
-          <div><label for="notebookImportMode">TXT 匯入方式</label><select id="notebookImportMode"><option value="append">新增到現有筆記</option><option value="replace">取代全部筆記</option></select><input type="file" id="notebookImportTxtFile" accept=".txt,text/plain" style="margin-top:7px"><div class="notebook-transfer-actions"><button type="button" id="notebookImportTxt">📥 匯入 TXT</button></div></div>
-          <div><label>完整備份（保留分頁名稱、Emoji、順序及內容）</label><div class="notebook-transfer-actions"><button type="button" class="primary" id="notebookExportJson">下載 JSON 備份</button></div></div>
-          <div><label for="notebookImportJsonFile">還原 JSON 備份</label><input type="file" id="notebookImportJsonFile" accept=".json,application/json"><div class="notebook-transfer-actions"><button type="button" id="notebookImportJson">還原備份</button></div></div>
-        </div><p class="notebook-transfer-note">筆記會自動保存在目前裝置的瀏覽器中。TXT 適合閱讀與分享；JSON 可完整保留分頁結構。清除網站資料前，請先匯出備份。</p></details>
-      </div>
-    </details>
-    <details class="player-tool-section" id="aiScratchToolSection"><summary>🤖 AI 刮板選位助手</summary><div class="ai-under-construction"><div class="construction-badge">🚧 建置中</div><h3 style="margin:0 0 7px;font-size:18px">🤖 AI 刮板選位助手</h3><p style="font-size:13px;line-height:1.65">未來可上傳刮板照片，告訴我想找的號碼，再由 AI 協助辨識未刮開的洞位並圈選一個位置。</p><p style="font-size:12px;color:#64748b;margin-top:8px">目前尚未開放使用，AI 分析服務建置完成後再正式啟用。</p></div></details>
-  </div>
+4,1" rows="3" style="width:100%;box-sizing:border-box;resize:vertical"></textarea>
+<button class="player-primary" id="helperCoordinateBatchBtn" style="margin-top:6px" type="button">預覽並新增行列位置</button>
+<div aria-live="polite" class="player-tool-hint" id="helperCoordinateBatchPreview"></div>
 </div>
-
-<script>
-  // ================= 隨身計算機小工具邏輯 =================
+<div hidden="" id="helperBoardMode"> <div class="helper-history-title">模擬刮板</div>
+<p class="player-tool-hint">依照目前設定的實際行列排列；點擊洞位即可切換排除狀態。</p>
+<button aria-expanded="false" class="player-primary" id="helperBoardToggle" type="button">🖼️ 開啟模擬刮板</button>
+<div hidden="" id="helperBoardPanel">
+<div class="helper-board-tools"><button aria-pressed="false" id="helperBoardEditMode" type="button">🏆 中獎編輯模式：關</button><button aria-label="縮小" id="helperBoardZoomOut" type="button">－</button><input aria-label="模擬刮板洞位大小" id="helperBoardZoom" max="76" min="28" type="range" value="44"/><button aria-label="放大" id="helperBoardZoomIn" type="button">＋</button><button id="helperBoardFit" type="button">適合畫面</button></div>
+<div class="helper-board-legend"><span>藍色：未刮開</span><span>灰色：已刮開</span><span>🏆 中獎</span></div>
+<div class="helper-board-viewport" id="helperBoardViewport"><div class="helper-board-grid" id="helperBoardGrid"></div></div>
+<div class="player-tool-hint" id="helperBoardStats"></div>
+</div>
+</div>
+<div class="helper-history-title">已排除位置（點擊可移除）</div><div class="helper-exclude-list" id="helperExcludeList">尚無排除位置</div>
+<div class="helper-history-title">本次選位紀錄</div><div class="helper-history-list" id="helperHistoryList">尚無紀錄</div>
+</div>
+<div class="helper-result" id="helperResult"></div>
+<div class="helper-actions" id="helperActions"></div>
+</div>
+<div class="helper-message" hidden="" id="helperMessage"></div>
+</details></div></details><details class="player-tool-section" id="notebookToolSection"><summary>📝 隨身筆記本</summary>
+<div class="notebook-app">
+<div class="notebook-heading"><strong>📝 我的筆記本</strong><span aria-live="polite" class="notebook-status" id="notebookStatus">自動保存</span></div>
+<div class="notebook-tabs-wrap"><div aria-label="筆記分頁" class="notebook-tabs" id="notebookTabs" role="tablist"></div></div>
+<div class="notebook-editor-wrap"><div class="notebook-editor-label" id="notebookCurrentLabel">目前分頁內容</div><textarea id="notebookEditor" placeholder="在這裡記錄你的筆記……"></textarea></div>
+<div class="notebook-toolbar"><button class="primary" id="notebookAddTab" type="button">＋ 新增分頁</button><button id="notebookRenameTab" type="button">✏️ 編輯分頁</button><button class="danger" id="notebookDeleteTab" type="button">🗑️ 刪除分頁</button></div>
+<details class="notebook-transfer"><summary>📦 TXT 匯入／匯出與完整備份</summary><div class="notebook-transfer-grid">
+<div><label for="notebookExportScope">TXT 匯出範圍</label><select id="notebookExportScope"><option value="all">全部分頁</option><option value="current">目前分頁</option></select><div class="notebook-transfer-actions"><button class="primary" id="notebookExportTxt" type="button">📤 匯出 TXT</button></div></div>
+<div><label for="notebookImportMode">TXT 匯入方式</label><select id="notebookImportMode"><option value="append">新增到現有筆記</option><option value="replace">取代全部筆記</option></select><input accept=".txt,text/plain" id="notebookImportTxtFile" style="margin-top:7px" type="file"/><div class="notebook-transfer-actions"><button id="notebookImportTxt" type="button">📥 匯入 TXT</button></div></div>
+<div><label>完整備份（保留分頁名稱、Emoji、順序及內容）</label><div class="notebook-transfer-actions"><button class="primary" id="notebookExportJson" type="button">下載 JSON 備份</button></div></div>
+<div><label for="notebookImportJsonFile">還原 JSON 備份</label><input accept=".json,application/json" id="notebookImportJsonFile" type="file"/><div class="notebook-transfer-actions"><button id="notebookImportJson" type="button">還原備份</button></div></div>
+</div><p class="notebook-transfer-note">筆記會自動保存在目前裝置的瀏覽器中。TXT 適合閱讀與分享；JSON 可完整保留分頁結構。清除網站資料前，請先匯出備份。</p></details>
+</div>
+</details><details class="player-tool-section" id="aiScratchToolSection"><summary>🤖 AI 刮板選位助手</summary><div class="ai-under-construction"><div class="construction-badge">🚧 建置中</div><h3 style="margin:0 0 7px;font-size:18px">🤖 AI 刮板選位助手</h3><p style="font-size:13px;line-height:1.65">未來可上傳刮板照片，告訴我想找的號碼，再由 AI 協助辨識未刮開的洞位並圈選一個位置。</p><p style="font-size:12px;color:#64748b;margin-top:8px">目前尚未開放使用，AI 分析服務建置完成後再正式啟用。</p></div></details><div class="calc-floating-widget" id="calcFloatingWidget"><button aria-expanded="false" aria-label="開啟隨身計算機" class="calc-float-toggle" id="calcFloatToggle" title="隨身計算機" type="button">🧮</button><div class="calc-box" id="calcBox">
+<div class="calc-header">
+<span>🧮 隨身計算機</span>
+<button class="calc-close" id="calcCloseBtn" title="收合計算機">✕</button>
+</div>
+<div class="calc-tabs">
+<button class="calc-tab active" data-tab="keypad" id="calcTabKeypad">計算機</button>
+<button class="calc-tab" data-tab="history" id="calcTabHistory">📜 歷史紀錄</button>
+</div>
+<div id="calcKeypadPanel">
+<div class="calc-display">
+<div class="calc-expr" id="calcExpr"></div>
+<div class="calc-val" id="calcVal">0</div>
+</div>
+<div class="calc-keys">
+<button class="fn" data-key="C">C</button>
+<button class="fn" data-key="BACK">⌫</button>
+<button class="fn" data-key="%">%</button>
+<button class="op" data-key="/">÷</button>
+<button data-key="7">7</button>
+<button data-key="8">8</button>
+<button data-key="9">9</button>
+<button class="op" data-key="*">×</button>
+<button data-key="4">4</button>
+<button data-key="5">5</button>
+<button data-key="6">6</button>
+<button class="op" data-key="-">−</button>
+<button data-key="1">1</button>
+<button data-key="2">2</button>
+<button data-key="3">3</button>
+<button class="op" data-key="+">＋</button>
+<button data-key="0">0</button>
+<button data-key=".">.</button>
+<button class="eq" data-key="=">＝</button>
+</div>
+</div>
+<div class="calc-history-panel" id="calcHistoryPanel">
+<div class="calc-history-list" id="calcHistoryList"><div class="calc-history-empty">尚無計算紀錄</div></div>
+<div class="calc-history-tools"><button class="calc-history-clear" id="clearCalcHistoryBtn">清除紀錄</button></div>
+</div>
+</div></div>
+<script>  // ================= 隨身計算機小工具邏輯 =================
   const calcBox = document.getElementById("calcBox");
   const calcCloseBtn = document.getElementById("calcCloseBtn");
   const calcExprEl = document.getElementById("calcExpr");
@@ -1605,10 +1723,11 @@ body { padding: 16px; }
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const panel=$('playerToolboxPanel'), toggle=$('playerToolboxToggle');
-  // Calculator markup is already inside the toolbox.
-  $('calcBox').classList.remove('open');
-  $('calcCloseBtn').addEventListener('click',()=>{$('calcBox').classList.remove('open');$('calculatorToolSection').open=false;});
+  const panel=$('playerToolboxPanel');
+  // Floating calculator is independent of the toolbox and keeps its state while hidden.
+  const calcBox=$('calcBox'), calcFloatToggle=$('calcFloatToggle');
+  calcFloatToggle.addEventListener('click',()=>{const opening=!calcBox.classList.contains('open');calcBox.classList.toggle('open',opening);calcFloatToggle.setAttribute('aria-expanded',String(opening));});
+  $('calcCloseBtn').addEventListener('click',()=>{calcBox.classList.remove('open');calcFloatToggle.setAttribute('aria-expanded','false');});
   const toolSections=[...panel.querySelectorAll('details.player-tool-section')];
   toolSections.forEach(section=>{
     const back=document.createElement('button');back.type='button';back.className='tool-back';back.innerHTML='<span class="back-arrow" aria-hidden="true">←</span><span>返回工具選單</span>';
@@ -1616,16 +1735,13 @@ body { padding: 16px; }
     back.addEventListener('click',()=>{section.open=false;panel.classList.remove('tool-active');});
     section.addEventListener('toggle',()=>{
     if(section.open){panel.classList.add('tool-active');toolSections.forEach(other=>{if(other!==section)other.open=false;});
-      if(section.id==='calculatorToolSection')$('calcBox').classList.add('open');
-      else $('calcBox').classList.remove('open');
-    } else if(section.id==='calculatorToolSection') $('calcBox').classList.remove('open');
+    }
     if(!toolSections.some(x=>x.open))panel.classList.remove('tool-active');
   });
   });
-  const closeToolSections=()=>{toolSections.forEach(section=>section.open=false);panel.classList.remove('tool-active');$('calcBox').classList.remove('open');};
-  $('playerToolbox').style.display='flex';
-  toggle.addEventListener('click',()=>{const opening=!panel.classList.contains('open');panel.classList.toggle('open',opening);$('playerToolbox').classList.toggle('toolbox-open',opening);if(opening){$('calcBox').classList.remove('open');}else closeToolSections();});
-  $('playerToolboxClose').addEventListener('click',()=>{panel.classList.remove('open');$('playerToolbox').classList.remove('toolbox-open');closeToolSections();});
+  const closeToolSections=()=>{toolSections.forEach(section=>section.open=false);panel.classList.remove('tool-active');};
+  // The outer player toolbox uses native details/summary collapse behavior.
+
   // Player lottery picker: deliberately independent from administrator prize settings.
   let playerPickAnimating=false;
   $('playerPickRun').addEventListener('click',()=>{
@@ -1675,13 +1791,15 @@ body { padding: 16px; }
   $('helperLinkToggle').addEventListener('click',toggleHelperLinkPanel);
   $('helperLinkTogglePlay').addEventListener('click',toggleHelperLinkPanel);
   function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  let helperBoardPrizeEditMode=false;
   function renderHelperBoard(){
     const grid=$('helperBoardGrid');if(!grid)return;grid.style.setProperty('--board-cols',H.cols);grid.style.setProperty('--board-cell',`${Number($('helperBoardZoom').value)||44}px`);
-    let html='';for(let n=1;n<=H.total;n++){const scratched=H.excluded.has(n),prize=H.prizes[n];html+=`<div class="helper-board-tile"><button type="button" class="helper-board-cell${scratched?' scratched':''}${prize?' winner':''}" data-hole="${n}" aria-label="第 ${n} 洞，${prize?'中獎號碼 '+escapeHtml(prize):scratched?'已刮開':'未刮開'}">${n}</button>${scratched?`<button type="button" class="helper-board-prize" data-prize="${n}" aria-label="設定第 ${n} 洞中獎號碼" title="設定中獎號碼">🏆</button>`:''}</div>`;}grid.innerHTML=html;$('helperBoardStats').textContent=`${H.rows} 行 × ${H.cols} 列｜已刮開 ${H.excluded.size}｜未刮開 ${H.total-H.excluded.size}｜中獎 ${Object.keys(H.prizes).length}`;
+    let html='';let prizeCount=0;for(let n=1;n<=H.total;n++){const scratched=H.excluded.has(n),prize=typeof H.prizes[n]==='string'?H.prizes[n].trim():'';const hasPrize=scratched&&prize.length>0;if(hasPrize)prizeCount++;html+=`<div class="helper-board-tile"><button type="button" class="helper-board-cell${scratched?' scratched':''}${hasPrize?' winner':''}" data-hole="${n}" aria-label="第 ${n} 洞，${hasPrize?'中獎獎項 '+escapeHtml(prize):scratched?'已刮開':'未刮開'}">${n}</button>${hasPrize?`<span class="helper-board-prize" aria-hidden="true">🏆</span>`:''}</div>`;}grid.innerHTML=html;$('helperBoardStats').textContent=`${H.rows} 行 × ${H.cols} 列｜已刮開 ${H.excluded.size}｜未刮開 ${H.total-H.excluded.size}｜中獎 ${prizeCount}`;
   }
   function toggleBoardHole(n){if(!Number.isInteger(n)||n<1||n>H.total)return;if(H.excluded.has(n)){H.excluded.delete(n);delete H.prizes[n];H.history.push({position:n,result:'取消刮開／移除排除'});}else{H.excluded.add(n);H.history.push({position:n,result:'模擬刮開'});}renderExcluded();renderStats();}
-  function editBoardPrize(n){const old=H.prizes[n]||'';const prize=prompt(`第 ${n} 洞中獎號碼／獎項：`,old);if(prize===null)return;if(prize.trim())H.prizes[n]=prize.trim();else delete H.prizes[n];renderExcluded();renderStats();}
-  $('helperBoardGrid').addEventListener('click',e=>{const prize=e.target.closest('[data-prize]');if(prize){editBoardPrize(Number(prize.dataset.prize));return;}const b=e.target.closest('[data-hole]');if(b)toggleBoardHole(Number(b.dataset.hole));});
+  function editBoardPrize(n){const old=H.prizes[n]||'';const prize=prompt(`第 ${n} 洞中獎獎項：\n輸入獎項名稱；留空可清除獎項（不會取消刮開）。`,old);if(prize===null)return;if(prize.trim()){H.prizes[n]=prize.trim();if(!H.excluded.has(n)){H.excluded.add(n);H.history.push({position:n,result:'設定中獎獎項（自動標記已刮開）'});}}else delete H.prizes[n];renderExcluded();renderStats();}
+  $('helperBoardEditMode').addEventListener('click',()=>{helperBoardPrizeEditMode=!helperBoardPrizeEditMode;$('helperBoardEditMode').textContent=helperBoardPrizeEditMode?'🏆 中獎編輯模式：開':'🏆 中獎編輯模式：關';$('helperBoardEditMode').setAttribute('aria-pressed',String(helperBoardPrizeEditMode));$('helperBoardEditMode').style.background=helperBoardPrizeEditMode?'#fef3c7':'';});
+  $('helperBoardGrid').addEventListener('click',e=>{const b=e.target.closest('[data-hole]');if(!b)return;const n=Number(b.dataset.hole);if(helperBoardPrizeEditMode)editBoardPrize(n);else toggleBoardHole(n);});
   $('helperBoardToggle').addEventListener('click',()=>{const panel=$('helperBoardPanel'),opening=panel.hidden;panel.hidden=!opening;$('helperBoardToggle').textContent=opening?'🖼️ 收起模擬刮板':'🖼️ 開啟模擬刮板';$('helperBoardToggle').setAttribute('aria-expanded',String(opening));if(opening)renderHelperBoard();});
   function setBoardZoom(v){$('helperBoardZoom').value=clamp(Number(v)||44,28,76);renderHelperBoard();}
   $('helperBoardZoom').addEventListener('input',e=>setBoardZoom(e.target.value));$('helperBoardZoomOut').addEventListener('click',()=>setBoardZoom(Number($('helperBoardZoom').value)-4));$('helperBoardZoomIn').addEventListener('click',()=>setBoardZoom(Number($('helperBoardZoom').value)+4));$('helperBoardFit').addEventListener('click',()=>setBoardZoom(36));
@@ -1759,6 +1877,74 @@ body { padding: 16px; }
   restoreHelperState();
 })();
 
+</script>
+<script>
+/* 娃娃機記帳本：獨立資料結構與本機保存，不影響既有工具 */
+(()=>{
+  const $=id=>document.getElementById(id), KEY='aminClawLedger_v1';
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const money=n=>new Intl.NumberFormat('zh-TW',{maximumFractionDigits:2}).format(Number(n)||0);
+  const today=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;};
+  const validDate=v=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(v||'')))return false;const d=new Date(v+'T00:00:00');return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;};
+  const fresh=()=>({version:1,activeMachineId:'m1',machines:[{id:'m1',name:'機台 1',records:[]}]});
+  let data;try{const x=JSON.parse(localStorage.getItem(KEY)||'null');data=x&&Array.isArray(x.machines)?x:fresh();}catch(_){data=fresh();}
+  if(!data.machines.length)data=fresh();if(!data.machines.some(m=>m.id===data.activeMachineId))data.activeMachineId=data.machines[0].id;
+  let editing={recordId:null,open:false};
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){alert('記帳資料無法保存，可能是瀏覽器儲存空間不足。請先匯出備份。');}};
+  const active=()=>data.machines.find(m=>m.id===data.activeMachineId)||data.machines[0];
+  const cost=r=>(r.prizes||[]).reduce((s,p)=>s+(Number(p.unitCost)||0)*(Number(p.quantity)||0),0);
+  const days=(a,b)=>{const x=new Date(a+'T00:00:00'),y=new Date(b+'T00:00:00');return Math.floor((y-x)/86400000)+1;};
+  const profit=r=>Number(r.income||0)-cost(r);
+  const allRecords=()=>data.machines.flatMap(m=>m.records||[]);
+  const settled=()=>allRecords().filter(r=>r.settled);
+  const fmtProfit=n=>`<span class="${n>0?'claw-profit':n<0?'claw-loss':'claw-zero'}">${n>0?'+':''}${money(n)}</span>`;
+  function render(){
+    const done=settled(),ongoing=allRecords().filter(r=>!r.settled),sum=done.reduce((s,r)=>s+profit(r),0);
+    $('clawLedgerOverview').innerHTML=`<div class="claw-kpi">已完成版數<strong>${done.length}</strong></div><div class="claw-kpi">進行中版數<strong>${ongoing.length}</strong></div><div class="claw-kpi">累計已實現損益<strong>${fmtProfit(sum)}</strong></div>`;
+    $('clawMachineTabs').innerHTML=data.machines.map(m=>`<button type="button" class="claw-machine-tab${m.id===data.activeMachineId?' active':''}" data-machine="${esc(m.id)}" role="tab" aria-selected="${m.id===data.activeMachineId}">${esc(m.name)}</button>`).join('');
+    const m=active(),records=[...(m.records||[])].sort((a,b)=>b.startDate.localeCompare(a.startDate));const md=records.filter(r=>r.settled),mo=records.filter(r=>!r.settled),mp=md.reduce((s,r)=>s+profit(r),0);
+    $('clawMachineContent').innerHTML=`<div class="claw-machine-stats"><div class="claw-mini-stat">本機台進行中版數：<b>${mo.length}</b></div><div class="claw-mini-stat">本機台已實現損益：<b>${fmtProfit(mp)}</b></div></div><div class="claw-ledger-machine-head"><strong>${esc(m.name)}｜版面紀錄</strong><div class="claw-editor-actions"><button type="button" class="claw-btn" id="clawRenameMachine">✏️ 改名</button><button type="button" class="claw-btn danger" id="clawDeleteMachine">刪除機台</button></div></div><button type="button" class="claw-btn primary" id="clawAddRecord">＋ 新增版面紀錄</button>${records.length?records.map(recordCard).join(''):'<div class="claw-empty" style="margin-top:10px">尚無版面紀錄，按「新增版面紀錄」開始記帳。</div>'}`;
+    bindMachine();bindRecordActions();
+  }
+  function recordCard(r){
+    const c=cost(r),p=profit(r),prizes=r.prizes||[],dateLine=r.settled?`${r.startDate} ～ ${r.settleDate}（${days(r.startDate,r.settleDate)} 天）`:`開始日期：${r.startDate}`;
+    const details=`<div class="claw-record-summary"><div>獎品總成本<b>$${money(c)}</b></div>${r.settled?`<div>結算總收入<b>$${money(r.income)}</b></div><div>平均每日收入<b>$${money(Number(r.income)/days(r.startDate,r.settleDate))}</b></div><div>損益<b>${fmtProfit(p)}</b></div>`:`<div>目前獎品項目<b>${prizes.length} 項</b></div>`}</div>`;
+    const prizeRows=prizes.length?`<table class="claw-prize-table"><thead><tr><th>獎品</th><th>單件成本</th><th>數量</th><th>小計</th></tr></thead><tbody>${prizes.map(q=>`<tr><td>${esc(q.name)}</td><td>$${money(q.unitCost)}</td><td>${money(q.quantity)}</td><td>$${money(q.unitCost*q.quantity)}</td></tr>`).join('')}</tbody></table>`:'<p class="claw-note">尚未登記獎品。</p>';
+    return `<article class="claw-record" data-record="${esc(r.id)}"><div class="claw-record-head"><div><div class="claw-record-title">${esc(r.name||'未命名版面')}</div><div class="claw-note">${dateLine}</div></div><span class="claw-status${r.settled?' done':''}">${r.settled?'已結算':'進行中'}</span></div>${details}<details><summary>查看獎品與詳細資料</summary>${prizeRows}${r.settled?`<p class="claw-note">結算收入：$${money(r.income)}｜經營天數：${days(r.startDate,r.settleDate)} 天｜最終損益：${fmtProfit(p)}</p>`:''}</details><div class="claw-editor-actions">${!r.settled?`<button type="button" class="claw-btn primary" data-action="add-prize">＋ 新增獎品</button><button type="button" class="claw-btn primary" data-action="settle">結算</button>`:''}<button type="button" class="claw-btn" data-action="edit">${r.settled?'⚙️ 微調資料':'✏️ 編輯版面'}</button><button type="button" class="claw-btn danger" data-action="delete">刪除</button></div><div class="claw-editor" data-editor hidden></div></article>`;
+  }
+  function bindMachine(){
+    $('clawMachineTabs').querySelectorAll('[data-machine]').forEach(b=>b.addEventListener('click',()=>{data.activeMachineId=b.dataset.machine;save();render();}));
+    $('clawAddMachine').onclick=()=>{const name=prompt('請輸入新機台名稱：');if(name===null)return;if(!name.trim())return alert('機台名稱不可空白。');const m={id:'m'+Date.now(),name:name.trim(),records:[]};data.machines.push(m);data.activeMachineId=m.id;save();render();};
+    $('clawRenameMachine').onclick=()=>{const m=active(),name=prompt('修改機台名稱：',m.name);if(name===null)return;if(!name.trim())return alert('機台名稱不可空白。');m.name=name.trim();save();render();};
+    $('clawDeleteMachine').onclick=()=>{const m=active();if(!confirm(`確定刪除「${m.name}」及其全部版面紀錄？此操作無法復原，建議先匯出備份。`))return;data.machines=data.machines.filter(x=>x.id!==m.id);if(!data.machines.length){const replacement={id:'m'+Date.now(),name:'機台 1',records:[]};data.machines.push(replacement);}data.activeMachineId=data.machines[0].id;save();render();};
+    $('clawAddRecord').onclick=()=>{const start=prompt('版面開始日期（YYYY-MM-DD）：',today());if(start===null)return;if(!validDate(start))return alert('請輸入有效日期。');const name=prompt('版面名稱／版數（可自行命名）：',`版面 ${active().records.length+1}`);if(name===null)return;active().records.push({id:'r'+Date.now(),name:name.trim()||`版面 ${active().records.length+1}`,startDate:start,prizes:[],settled:false});save();render();};
+  }
+  function bindRecordActions(){
+    $('clawMachineContent').querySelectorAll('[data-record]').forEach(card=>card.querySelectorAll('[data-action]').forEach(btn=>btn.addEventListener('click',()=>{
+      const r=active().records.find(x=>x.id===card.dataset.record);if(!r)return;const action=btn.dataset.action;
+      if(action==='add-prize'){const name=prompt('獎品名稱：');if(name===null)return;if(!name.trim())return alert('獎品名稱不可空白。');const unit=prompt('單件成本：','0');if(unit===null)return;const qty=prompt('數量：','1');if(qty===null)return;const u=Number(unit),q=Number(qty);if(!Number.isFinite(u)||u<0||!Number.isInteger(q)||q<=0)return alert('成本須為 0 以上數字，數量須大於 0。');r.prizes.push({id:'p'+Date.now(),name:name.trim(),unitCost:u,quantity:q});save();render();}
+      else if(action==='settle'){const date=prompt('結算日期（YYYY-MM-DD）：',today());if(date===null)return;if(!validDate(date)||date<r.startDate)return alert('結算日期必須是有效日期，且不可早於開始日期。');const income=prompt('本版面結算總收入：','0');if(income===null)return;const amount=Number(income);if(!Number.isFinite(amount)||amount<0)return alert('結算收入必須是 0 以上的數字。');if(!confirm(`確認結算？\n經營天數：${days(r.startDate,date)} 天（首尾日期皆計入）\n獎品成本：$${money(cost(r))}\n總收入：$${money(amount)}\n損益：$${money(amount-cost(r))}`))return;r.settleDate=date;r.income=amount;r.settled=true;save();render();}
+      else if(action==='delete'){if(!confirm(`確定刪除「${r.name}」？`))return;active().records=active().records.filter(x=>x.id!==r.id);save();render();}
+      else if(action==='edit'){showEditor(card,r);}
+    })));
+  }
+  function showEditor(card,r){
+    const box=card.querySelector('[data-editor]');box.hidden=false;
+    box.innerHTML=`<strong>${r.settled?'已結算資料微調':'版面資料編輯'}</strong><label>版面名稱</label><input data-field="name" value="${esc(r.name)}"><div class="claw-editor-row"><div><label>開始日期</label><input data-field="startDate" type="date" value="${esc(r.startDate)}" ${r.settled?'disabled':''}></div><div><label>結算日期${r.settled?'':'（尚未結算）'}</label><input data-field="settleDate" type="date" value="${esc(r.settleDate||'')}" ${r.settled?'':'disabled'}></div></div>${r.settled?'<label>結算總收入</label><input data-field="income" type="number" min="0" step="0.01" value="'+Number(r.income||0)+'">':''}<div><strong>獎品成本明細</strong></div><div data-prize-edit>${(r.prizes||[]).map(q=>`<div class="claw-editor" data-prize-id="${esc(q.id)}"><label>獎品名稱</label><input data-pfield="name" value="${esc(q.name)}"><div class="claw-editor-row"><div><label>單件成本</label><input data-pfield="unitCost" type="number" min="0" step="0.01" value="${Number(q.unitCost)}"></div><div><label>數量</label><input data-pfield="quantity" type="number" min="0.01" step="1" value="${Number(q.quantity)}"></div></div><button type="button" class="claw-btn danger" data-remove-prize>移除此獎品</button></div>`).join('')}</div><div class="claw-editor-actions"><button type="button" class="claw-btn" data-add-edit-prize>＋ 加入獎品</button><button type="button" class="claw-btn primary" data-save-edit>儲存變更</button><button type="button" class="claw-btn" data-cancel-edit>取消</button></div>`;
+    box.querySelectorAll('[data-remove-prize]').forEach(b=>b.onclick=()=>b.closest('[data-prize-id]').remove());
+    box.querySelector('[data-add-edit-prize]').onclick=()=>{const wrap=box.querySelector('[data-prize-edit]'),el=document.createElement('div');el.className='claw-editor';el.dataset.prizeId='';el.innerHTML='<label>獎品名稱</label><input data-pfield="name" value=""><div class="claw-editor-row"><div><label>單件成本</label><input data-pfield="unitCost" type="number" min="0" step="0.01" value="0"></div><div><label>數量</label><input data-pfield="quantity" type="number" min="1" step="1" value="1"></div></div><button type="button" class="claw-btn danger" data-remove-prize>移除此獎品</button>';el.querySelector('[data-remove-prize]').onclick=()=>el.remove();wrap.appendChild(el);};
+    box.querySelector('[data-cancel-edit]').onclick=()=>{box.hidden=true;};
+    box.querySelector('[data-save-edit]').onclick=()=>{
+      const val=f=>box.querySelector(`[data-field="${f}"]`)?.value;const start=val('startDate'),settle=val('settleDate');if(!val('name').trim())return alert('版面名稱不可空白。');if(!validDate(start))return alert('開始日期無效。');if(r.settled&&(!validDate(settle)||settle<start))return alert('結算日期不可早於開始日期。');
+      const prizes=[];for(const el of box.querySelectorAll('[data-prize-id], [data-prize-id=""]')){const name=el.querySelector('[data-pfield="name"]').value.trim(),u=Number(el.querySelector('[data-pfield="unitCost"]').value),q=Number(el.querySelector('[data-pfield="quantity"]').value);if(!name||!Number.isFinite(u)||u<0||!Number.isInteger(q)||q<=0)return alert('請確認每項獎品名稱、單件成本及數量皆有效。');prizes.push({id:el.dataset.prizeId||'p'+Date.now()+Math.random(),name,unitCost:u,quantity:q});}
+      r.name=val('name').trim();if(!r.settled)r.startDate=start;r.prizes=prizes;if(r.settled){const income=Number(val('income'));if(!Number.isFinite(income)||income<0)return alert('結算收入必須是 0 以上的數字。');r.settleDate=settle;r.income=income;}save();render();
+    };
+  }
+  $('clawExport').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='娃娃機記帳本備份.json';a.click();URL.revokeObjectURL(url);};
+  $('clawImport').onclick=()=>$('clawImportFile').click();
+  $('clawImportFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||!Array.isArray(x.machines)||!x.machines.length||!x.machines.every(m=>typeof m.name==='string'&&Array.isArray(m.records)))throw new Error('格式不正確');if(!confirm('匯入備份會取代目前娃娃機記帳本資料，確定繼續？'))return;data=x;if(!data.machines.some(m=>m.id===data.activeMachineId))data.activeMachineId=data.machines[0].id;save();render();}catch(err){alert('匯入失敗：'+err.message);}finally{e.target.value='';}};
+  render();
+})();
 </script>
 </body>
 </html>
