@@ -1885,7 +1885,7 @@ body { padding: 16px; }
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const money=n=>new Intl.NumberFormat('zh-TW',{maximumFractionDigits:2}).format(Number(n)||0);
   const today=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;};
-  const validDate=v=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(v||'')))return false;const d=new Date(v+'T00:00:00');return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;};
+  const validDate=v=>{const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return false;const year=Number(m[1]),month=Number(m[2]),day=Number(m[3]);if(month<1||month>12||day<1)return false;const leap=year%4===0&&(year%100!==0||year%400===0);const monthDays=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];return day<=monthDays[month-1];};
   const fresh=()=>({version:1,activeMachineId:'m1',machines:[{id:'m1',name:'機台 1',records:[]}]});
   let data;try{const x=JSON.parse(localStorage.getItem(KEY)||'null');data=x&&Array.isArray(x.machines)?x:fresh();}catch(_){data=fresh();}
   if(!data.machines.length)data=fresh();if(!data.machines.some(m=>m.id===data.activeMachineId))data.activeMachineId=data.machines[0].id;
